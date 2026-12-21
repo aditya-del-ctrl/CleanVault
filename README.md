@@ -9,3 +9,8 @@ Use PowerShell 7 on Windows with the .NET Framework 4.x compiler and WPF install
 
 ## Continuous integration
 The Windows workflow builds on pushes to main, pull requests and manual runs. Setup test mode extracts the app to a temporary folder and checks recovery, conflicts, changed and locked files, exclusions and WPF window creation using synthetic data. This does not exercise normal installation or uninstallation. Successful main or manual runs retain unsigned test binaries for seven days. These are not production releases.
+
+## Privacy and licensing
+The app keeps scan results, settings and recovery files on your computer. It has no telemetry or cloud upload feature. Only select local folders if you want to avoid network shares.
+
+Distributed under the [MIT License](LICENSE). Include the license and copyright notice when redistributing the software.
