@@ -5,7 +5,7 @@ $fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 $dest="Debug"
 New-Item -ItemType Directory -Force $dest | Out-Null
 [xml]$ui=Get-Content ui.xaml -Raw
-& "$fx\csc.exe" /nologo /target:winexe "/out:$dest\CleanVault.exe" /resource:ui.xaml,ui "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" /r:System.Xaml.dll Vault.cs Features.cs Dashboard.cs Review.cs Product.cs
+& "$fx\csc.exe" /nologo /target:winexe "/out:$dest\CleanVault.exe" /resource:ui.xaml,ui "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\WindowsBase.dll" /r:System.Xaml.dll Vault.cs Features.cs Dashboard.cs Review.cs Workspace.cs Product.cs
 if($LASTEXITCODE){throw 'App build failed'}
 if($AppOnly){return}
 $compiler=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'

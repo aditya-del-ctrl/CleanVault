@@ -19,17 +19,7 @@ partial class Vault {
  motion=SystemParameters.ClientAreaAnimation&&!File.Exists(prefs+@"\still");
  daily=File.Exists(schedule);light=File.Exists(prefs+@"\light");}
  static void Settings(Window w,Grid panel,DataGrid grid){
- var original=w.Background;
- var colors=new Dictionary<TextBlock,Brush>();
- Action<DependencyObject> remember=null;remember=o=>{var b=o as TextBlock;if(b!=null)colors[b]=b.Foreground;else for(int i=0;i<VisualTreeHelper.GetChildrenCount(o);i++)remember(VisualTreeHelper.GetChild(o,i));};remember(panel);
- Action apply=()=>{
- w.Background=light?Brushes.AliceBlue:original;
- foreach(var pair in colors)pair.Key.Foreground=light?Brushes.MidnightBlue:pair.Value;
- grid.RowBackground=light?Brushes.White:new SolidColorBrush(Color.FromArgb(16,0,0,0));
- grid.AlternatingRowBackground=light?Brushes.Lavender:new SolidColorBrush(Color.FromArgb(10,255,255,255));
- grid.Foreground=light?Brushes.MidnightBlue:Brushes.White;
- foreach(string name in new[]{"dev","recover","options","history"})((Button)w.FindName(name)).Background=light?Brushes.SlateBlue:new SolidColorBrush(Color.FromArgb(25,255,255,255));
- var root=(Grid)w.Content;var story=(Storyboard)w.Resources["Orbit"];
+ Action apply=()=>{Theme(w); var root=(Grid)w.Content;var story=(Storyboard)w.Resources["Orbit"];
  story.Remove(w);panel.Opacity=1;if(motion&&w.WindowState!=WindowState.Minimized)story.Begin(w,true);};
  w.Loaded+=delegate{apply();};w.StateChanged+=delegate{apply();};
  ((Button)w.FindName("history")).Click+=delegate{
