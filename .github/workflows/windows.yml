@@ -16,19 +16,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Compile desktop app and installer
-        shell: pwsh
-        run: ./Build.ps1
-      - name: Validate UI references and embedded payload
-        shell: pwsh
-        run: ./Check.ps1
-      - name: Run recovery tests and WPF smoke test through setup
+      - name: Ensure Inno Setup 6 is available
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          $proc = Start-Process .\Debug\CleanVault-Setup.exe -ArgumentList '--test' -PassThru -WindowStyle Hidden
-          if (!$proc.WaitForExit(90000)) { throw 'Test timeout' }
-          if ($proc.ExitCode -ne 0) { throw "Tests failed with exit code $($proc.ExitCode)" }
+          if (!(Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) {
+            choco install innosetup --version=6.4.3 -y --no-progress
+          }
+      - name: Build app and installer
+        shell: pwsh
+        run: ./Build.ps1
+      - name: Validate bindings
+        shell: pwsh
+        run: ./Check.ps1
+      - name: Install, reinstall, test recovery, launch and uninstall
+        shell: pwsh
+        run: ./Lifecycle.ps1
       - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:

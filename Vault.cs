@@ -94,7 +94,5 @@ partial class Vault {
  int op=Array.IndexOf(new[]{"move","restore","erase"},name);var rows=grid.SelectedItems.Cast<Item>().ToList();if(rows.Count==0){MessageBox.Show("Select files first.");return;}
  if(MessageBox.Show(w,new[]{"Move to recovery","Restore","Permanently delete (cannot undo)"}[op]+" • "+rows.Count+" files, "+Size(rows.Sum(x=>x.bytes))+"?\n\n"+string.Join("\n",rows.Take(6).Select(x=>x.Location))+(rows.Count>6?"\n…":""),"CleanVault",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
  panel.IsEnabled=false;int failed=0;await Task.Run(()=>{foreach(var x in rows)try{Change(x,op);Log(new[]{"Moved","Restored","Erased"}[op],x);}catch{failed++;}});await scan(mode);MessageBox.Show((rows.Count-failed)+" completed, "+failed+" skipped or incomplete.");};
- w.Loaded+=async delegate{await scan(0);};new Application().Run(w);}
+ w.Loaded+=async delegate{await scan(0);if(args.Contains("--smoke")){if(grid.ItemsSource==null)Environment.Exit(1);w.Close();}};new Application().Run(w);}
 }
-
-
