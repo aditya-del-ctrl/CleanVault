@@ -1,0 +1,11 @@
+*.exe
+*.pfx
+*.key
+*.p12
+*.cer
+Debug/
+Candidate/
+Release/
+.vs/
+bin/
+obj/
