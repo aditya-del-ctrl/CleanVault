@@ -6,3 +6,6 @@ Inspect project folders and application storage in read-only mode. The cache vie
 
 ## Build locally
 Use PowerShell 7 on Windows with the .NET Framework 4.x compiler and WPF installed. Run Build.ps1 then Check.ps1. The default build produces unsigned debug binaries. Static checks do not establish runtime safety. Keep Windows security enabled.
+
+## Continuous integration
+The Windows workflow builds on pushes to main, pull requests and manual runs. Setup test mode extracts the app to a temporary folder and checks recovery, conflicts, changed and locked files, exclusions and WPF window creation using synthetic data. This does not exercise normal installation or uninstallation. Successful main or manual runs retain unsigned test binaries for seven days. These are not production releases.

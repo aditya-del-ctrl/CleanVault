@@ -1,0 +1,38 @@
+name: Windows build and tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile desktop app and installer
+        shell: pwsh
+        run: ./Build.ps1
+      - name: Validate UI references and embedded payload
+        shell: pwsh
+        run: ./Check.ps1
+      - name: Run recovery tests and WPF smoke test through setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proc = Start-Process .\Debug\CleanVault-Setup.exe -ArgumentList '--test' -PassThru -WindowStyle Hidden
+          if (!$proc.WaitForExit(90000)) { throw 'Test timeout' }
+          if ($proc.ExitCode -ne 0) { throw "Tests failed with exit code $($proc.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: CleanVault-unsigned-test-build
+          path: Debug/*.exe
+          if-no-files-found: error
+          retention-days: 7
