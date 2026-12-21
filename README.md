@@ -1,6 +1,6 @@
 # CleanVault
 
-Experimental Windows desktop cache reviewer. Pre-release. Runtime, recovery and installer tests are pending. Do not use on important data.
+Experimental Windows desktop cache reviewer. Pre-release. Automated recovery and window launch tests passed on Windows Server 2022. Normal installation, uninstallation and desktop compatibility tests are pending. Do not use on important data.
 
 Inspect project folders and application storage in read-only mode. The cache view offers manual quarantine of selected old files. Permanent erasure in Recovery cannot be undone.
 
@@ -14,3 +14,10 @@ The Windows workflow builds on pushes to main, pull requests and manual runs. Se
 The app keeps scan results, settings and recovery files on your computer. It has no telemetry or cloud upload feature. Only select local folders if you want to avoid network shares.
 
 Distributed under the [MIT License](LICENSE). Include the license and copyright notice when redistributing the software.
+
+## Code signing policy
+CleanVault has no signing certificate yet. CI artifacts are unsigned previews. No signing provider has approved this project.
+
+The maintainer [aditya-del-ctrl](https://github.com/aditya-del-ctrl) is the project author, reviewer of external contributions and release approver. External contributions require review. Signing requires maintainer approval and a successful build from reviewed source. Maintainers must use multi-factor authentication for repository and signing access.
+
+[Windows builds and tests](https://github.com/aditya-del-ctrl/CleanVault/actions/workflows/windows.yml)

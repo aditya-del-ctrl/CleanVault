@@ -13,7 +13,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Compile desktop app and installer
@@ -29,7 +29,7 @@ jobs:
           $proc = Start-Process .\Debug\CleanVault-Setup.exe -ArgumentList '--test' -PassThru -WindowStyle Hidden
           if (!$proc.WaitForExit(90000)) { throw 'Test timeout' }
           if ($proc.ExitCode -ne 0) { throw "Tests failed with exit code $($proc.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
           name: CleanVault-unsigned-test-build
