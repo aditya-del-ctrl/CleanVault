@@ -17,7 +17,7 @@ partial class Vault {
  if(Directory.Exists(prefs)&&!Plain(prefs))throw new IOException();
  if(File.Exists(prefs+@"\exclude.txt"))excludes=File.ReadAllLines(prefs+@"\exclude.txt").ToList();
  motion=SystemParameters.ClientAreaAnimation&&!File.Exists(prefs+@"\still");
- light=File.Exists(prefs+@"\light");}
+ daily=File.Exists(schedule);light=File.Exists(prefs+@"\light");}
  static void Settings(Window w,Grid panel,DataGrid grid){
  var original=w.Background;
  var colors=new Dictionary<TextBlock,Brush>();
@@ -35,19 +35,19 @@ partial class Vault {
  ((Button)w.FindName("history")).Click+=delegate{
  var path=prefs+@"\history.txt";var dialog=new Window{Owner=w,Title="Cleanup history • most recent first",Width=560,Height=420,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=new ListBox{ItemsSource=File.Exists(path)?File.ReadLines(path).Reverse().Take(500).ToArray():new[]{"No actions recorded."}}};dialog.ShowDialog();};
  ((Button)w.FindName("options")).Click+=delegate{
- var dialog=new Window{Owner=w,Title="Appearance and protected folders",Width=550,Height=440,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+ var dialog=new Window{Owner=w,Title="Appearance and protected folders",Width=550,Height=490,WindowStartupLocation=WindowStartupLocation.CenterOwner};
  var box=new StackPanel{Margin=new Thickness(20)};dialog.Content=box;
  var m=new CheckBox{Content="Animate background and status rings",IsChecked=motion};var l=new CheckBox{Content="Light mode",IsChecked=light,Margin=new Thickness(0,10,0,12)};
- var list=new ListBox{Height=175};foreach(var p in excludes)list.Items.Add(p);
+ var dailyOption=new CheckBox{Content="Daily while active • move 30+ day npm logs and pip checks to Recovery",IsChecked=daily,Margin=new Thickness(0,0,0,12)};var list=new ListBox{Height=175};foreach(var p in excludes)list.Items.Add(p);
  var add=new Button{Content="Protect folder…"};var remove=new Button{Content="Remove selected exclusion"};var save=new Button{Content="Save settings",Height=36};
- foreach(var c in new UIElement[]{m,l,new TextBlock{Text="Excluded from scans and cleanup"},list,add,remove,save})box.Children.Add(c);
+ foreach(var c in new UIElement[]{m,l,dailyOption,new TextBlock{Text="Excluded from scans and cleanup"},list,add,remove,save})box.Children.Add(c);
  add.Click+=delegate{using(var f=new System.Windows.Forms.FolderBrowserDialog()){if(f.ShowDialog()==System.Windows.Forms.DialogResult.OK&&!list.Items.Contains(f.SelectedPath))list.Items.Add(f.SelectedPath);}};
  remove.Click+=delegate{if(list.SelectedIndex>=0)list.Items.RemoveAt(list.SelectedIndex);};
  save.Click+=delegate{try{Directory.CreateDirectory(prefs);if(!Plain(prefs))throw new IOException();
  excludes=list.Items.Cast<string>().ToList();motion=m.IsChecked==true;light=l.IsChecked==true;
  File.WriteAllLines(prefs+@"\exclude.txt",excludes);
  foreach(var key in new[]{"still","light"}){var path=Path.Combine(prefs,key);if(key=="still"?!motion:light)File.WriteAllText(path,"1");else File.Delete(path);}
- apply();dialog.Close();}catch(Exception ex){MessageBox.Show(ex.Message);}};dialog.ShowDialog();};}
+ daily=dailyOption.IsChecked==true;if(daily&&!File.Exists(schedule))File.WriteAllText(schedule,"");else if(!daily&&File.Exists(schedule))File.Delete(schedule);apply();dialog.Close();}catch(Exception ex){MessageBox.Show(ex.Message);}};dialog.ShowDialog();};}
  static void Inventory(List<Item> items){
  foreach(string rel in new[]{@"npm-cache\_cacache",@"pip\Cache\http-v2",@"Yarn\Cache",@"pnpm\store",@"Google\Chrome\User Data\Default\Cache",@"Microsoft\Edge\User Data\Default\Cache",@"Mozilla\Firefox\Profiles",@"CrashDumps",@"Docker\wsl"}){
  var d=Path.Combine(local,rel);try{if(!Directory.Exists(d)||Excluded(d)||!Plain(d))continue;
@@ -57,4 +57,3 @@ partial class Vault {
  items.Add(new Item{kind=4,Category=rel.Split('\\')[0],Location=d,Size=Size(bytes)+(partialSize?" +":""),bytes=bytes,Modified="Review only"});
  }catch{skipped++;}}}
 }
-
