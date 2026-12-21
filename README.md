@@ -1,14 +1,20 @@
 # CleanVault
 
-Experimental Windows desktop cache reviewer. Pre-release. Automated recovery and window launch tests passed on Windows Server 2022. Normal installation, uninstallation and desktop compatibility tests are pending. Do not use on important data.
+CleanVault is a Windows desktop app for reviewing storage and moving selected old files to local recovery. It runs without administrator rights. This preview is unsigned. Windows may block it. Keep your security settings enabled.
 
-Inspect project folders and application storage in read-only mode. The cache view offers manual quarantine of selected old files. Permanent erasure in Recovery cannot be undone.
+## Installation and removal
+Download CleanVault-Setup.exe from [Releases](https://github.com/aditya-del-ctrl/CleanVault/releases). Verify its SHA-256 against SHA256SUMS.txt. The installer adds a Start menu entry and offers a desktop shortcut. Remove CleanVault through Windows Settings → Apps → Installed apps. Restore needed files before uninstalling. Settings and recovery copies remain in %LOCALAPPDATA%\CleanVaultSettings and %LOCALAPPDATA%\CleanVaultRecovery.
 
-## Build locally
-Use PowerShell 7 on Windows with the .NET Framework 4.x compiler and WPF installed. Run Build.ps1 then Check.ps1. The default build produces unsigned debug binaries. Static checks do not establish runtime safety. Keep Windows security enabled.
+## What the app can change
+- Scan caches lists eligible npm debug logs, pip version-check files and selected .tmp filenames directly under the local Temp folder. Files must be at least 30 days old and at most 64 MiB. Review every path before moving. Age alone cannot prove a file is unused.
+- Moving files to Recovery uses the same disk. Only permanent erasure frees space. Erasure requires confirmation and cannot be undone. Restoration refuses to overwrite a new file.
+- Daily review is off by default. When enabled, it checks once per day while the app is active and moves only eligible npm logs and pip version checks to Recovery. It never automatically erases files.
+- Inspect folder measures dependency directories and lists files of 100 MiB or more. Hover over paths for nearby dependency manifests. Modification timestamps do not establish whether a project is active.
+- Apps reports folder sizes for common developer tools, browsers, crash dumps and Docker where detected. These and project results are read-only. Shared packages, browser data and virtual environments may still be needed. Totals are logical file sizes and can include active files or hard links.
+- Settings controls motion, theme and protected folders. History records actions locally.
 
-## Continuous integration
-The Windows workflow builds on pushes to main, pull requests and manual runs. Setup test mode extracts the app to a temporary folder and checks recovery, conflicts, changed and locked files, exclusions and WPF window creation using synthetic data. This does not exercise normal installation or uninstallation. Successful main or manual runs retain unsigned test binaries for seven days. These are not production releases.
+## Build and verification
+Use PowerShell 7, the Windows .NET Framework 4.x compiler with WPF and Inno Setup 6. Run Build.ps1 then Check.ps1. Use Build.ps1 -AppOnly to skip packaging. The Windows Server 2022 workflow checks installation, reinstallation, shortcut targets, installed bytes, app launch, synthetic recovery cases, exclusion rules, schedule scope, project sizing and uninstallation with preservation checks. Desktop Windows 10/11 and interactive wizard testing are still pending.
 
 ## Privacy and licensing
 The app keeps scan results, settings and recovery files on your computer. It has no telemetry or cloud upload feature. Only select local folders if you want to avoid network shares.

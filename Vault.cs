@@ -42,7 +42,7 @@ partial class Vault {
  var lines=File.ReadAllLines(d+@"\info");var x=Read(d+@"\data",4);x.Location=lines[0];x.hash=lines[1];x.kind=Kind(x.Location);x.Category="Recovery";x.id=d;a.Add(x);}catch{skipped++;}
  if(mode==3)Inventory(a);if(mode==1){
  var stack=new Stack<string>();stack.Push(folder);
- while(stack.Count>0){var d=stack.Pop();try{if(Excluded(d)||!Plain(d))continue;
+ while(stack.Count>0){var d=stack.Pop();try{if(Excluded(d)||!Plain(d)||d==home||d==prefs)continue;
  foreach(var p in Directory.GetDirectories(d)){if(Excluded(p)||!Plain(p))continue;var n=Path.GetFileName(p);
  if(new[]{"node_modules",".venv","venv","target",".next","dist","build",".vite",".gradle","__pycache__"}.Contains(n)){
  a.Add(Project(p,n));}
@@ -78,7 +78,7 @@ partial class Vault {
  Change(Scan(0,"").Single(),0);var b=Scan(2,"").Single();File.WriteAllText(p,"new");try{Change(b,1);throw new Exception();}catch(IOException){}
  if(File.ReadAllText(p)!="new")throw new Exception();File.Delete(p);Change(b,1);if(File.ReadAllText(p)!="fixture")throw new Exception();
  Change(Scan(0,"").Single(),0);Change(Scan(2,"").Single(),2);if(Scan(2,"").Count!=0||Directory.GetFiles(local+@"\Temp").Length!=2)throw new Exception();
- MoreTests();Dashboard(w,grid);Settings(w,panel,grid);w.Show();w.UpdateLayout();w.Close();return;}
+ MoreTests();Dashboard(w,grid);Settings(w,panel,grid);w.Show();w.UpdateLayout();Celebrate(w);w.Close();return;}
  Load();Dashboard(w,grid);Settings(w,panel,grid);int mode=0;string folder="";
  Func<int,Task> scan=async m=>{
  mode=m;total.Tag=null;panel.IsEnabled=false;grid.ItemsSource=null;status.Text="Scanning…";total.Text="···";
@@ -92,8 +92,8 @@ partial class Vault {
  btn("dev").Click+=async delegate{using(var f=new System.Windows.Forms.FolderBrowserDialog()){if(f.ShowDialog()==System.Windows.Forms.DialogResult.OK){folder=f.SelectedPath;await scan(1);}}};
  foreach(var name in new[]{"move","restore","erase"})btn(name).Click+=async delegate{
  int op=Array.IndexOf(new[]{"move","restore","erase"},name);var rows=grid.SelectedItems.Cast<Item>().ToList();if(rows.Count==0){MessageBox.Show("Select files first.");return;}
- if(MessageBox.Show(w,new[]{"Move to recovery","Restore","Permanently delete (cannot undo)"}[op]+" • "+rows.Count+" files, "+Size(rows.Sum(x=>x.bytes))+"?\n\n"+string.Join("\n",rows.Take(6).Select(x=>x.Location))+(rows.Count>6?"\n…":""),"CleanVault",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
- panel.IsEnabled=false;int failed=0;await Task.Run(()=>{foreach(var x in rows)try{Change(x,op);Log(new[]{"Moved","Restored","Erased"}[op],x);}catch{failed++;}});await scan(mode);MessageBox.Show((rows.Count-failed)+" completed, "+failed+" skipped or incomplete.");};
+ if(!Confirm(w,rows,op))return;
+ panel.IsEnabled=false;int failed=0;await Task.Run(()=>{foreach(var x in rows)try{Change(x,op);Log(new[]{"Moved","Restored","Erased"}[op],x);}catch{failed++;}});await scan(mode);if(failed==0)Celebrate(w);status.Text=(rows.Count-failed)+" completed • "+failed+" skipped or incomplete • "+(op==2?"Erased recovery copies":op==1?"Restored to original paths":"Files moved to Recovery");};
   var timer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMinutes(5)};
  Func<Task> tick=async ()=>{
    if(!panel.IsEnabled||!w.IsActive||!daily)return;
