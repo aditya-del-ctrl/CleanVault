@@ -88,11 +88,11 @@ partial class Vault {
  var filter=(TextBox)w.FindName("filter");
  Func<string,TextBlock> label=n=>(TextBlock)w.FindName(n);
  bool preview=args.Contains("--preview");
- if(preview){motion=false;light=false;w.Width=1210;w.Height=800;w.WindowState=WindowState.Normal;}
+ if(preview){daily=false;motion=false;light=false;w.Width=1210;w.Height=800;w.WindowState=WindowState.Normal;}
  Action update=()=>{
  int count=grid.Items.Count;bool has=filter.Text.Length!=0;
  label("hint").Visibility=has?Visibility.Collapsed:Visibility.Visible;
- label("results").Text=(has?"Matches":new[]{"Files for review","Folder results","Recovery files","Storage by folder"}[mode])+"   "+count;
+ label("results").Text=(has?"Matches":new[]{"Files for review","Folder results","Recovery files","Storage by folder"}[mode])+"  ("+count+")";
  ((StackPanel)w.FindName("empty")).Visibility=count==0?Visibility.Visible:Visibility.Collapsed;
  label("emptyLabel").Text=has?"No matching results":new[]{"No eligible files","No large files or dependencies","Recovery is empty","No known app folders found"}[mode];
  label("emptyNote").Text=has?"Try a different filename, folder or category.":new[]{"Only eligible files older than 30 days appear here.","Choose another folder to inspect.","Files you move here can be restored.","Only supported locations are included."}[mode];
@@ -110,9 +110,9 @@ partial class Vault {
  title.Text=new[]{"Cache review","Developer & large files","Recovery","App storage"}[m];
  btn("move").Visibility=m==0?Visibility.Visible:Visibility.Collapsed;btn("restore").Visibility=btn("erase").Visibility=m==2?Visibility.Visible:Visibility.Collapsed;
  try{var list=preview?new List<Item>():await Task.Run(()=>Scan(m,folder));
- if(preview&&!args.Contains("--empty")){
+ if(preview){label("capacity").Text="186 GB free of 512 GB";((ProgressBar)w.FindName("usage")).Value=64;}if(preview&&!args.Contains("--empty")){
  int i=0;foreach(string name in new[]{"build_0412.tmp","2026-07-12T12_14_08_623Z-debug-0.log","workspace_cache.tmp","install_2084.tmp","session_data.tmp","local_build.tmp"}){
- int k=i==1?0:2;long n=new long[]{842,213,142,65,53,18}[i]*1048576L;
+ int k=i==1?0:2;long n=new long[]{61,43,31,25,17,9}[i]*1048576L;
  list.Add(new Item{kind=k,Category=labels[k],Location=@"C:\Users\Demo\AppData\Local\"+roots[k]+@"\"+name,Modified="2026-07-"+(18-i),bytes=n,Size=Size(n)});i++;}
  label("capacity").Text="186 GB free of 512 GB";((ProgressBar)w.FindName("usage")).Value=64;}
  grid.ItemsSource=list;update();selection();
@@ -134,5 +134,13 @@ partial class Vault {
    catch{status.Text="Scheduled review unavailable.";}finally{panel.IsEnabled=true;}
  };
  timer.Tick+=async delegate{await tick();};
- w.Loaded+=async delegate{await scan(0);if(preview){await Task.Delay(500);Preview(w,grid,args.Contains("--empty")?"empty.png":"workspace.png");w.Close();return;}if(!args.Contains("--smoke")){timer.Start();await tick();}if(args.Contains("--smoke")){if(grid.ItemsSource==null)Environment.Exit(1);w.Close();}};new Application().Run(w);}
+ w.Loaded+=async delegate{await scan(0);if(preview){
+ await Task.Delay(400);Preview(w,grid,args.Contains("--empty")?"empty.png":"workspace.png");
+ if(!args.Contains("--empty")){
+ filter.Text="npm";if(grid.Items.Count!=1)Environment.Exit(2);
+ filter.Text="missing-folder";if(grid.Items.Count!=0)Environment.Exit(3);
+ filter.Clear();if(grid.Items.Count!=6)Environment.Exit(4);
+ light=true;Theme(w);await Task.Delay(300);Preview(w,grid,"light.png");
+ }
+ w.Close();return;}if(!args.Contains("--smoke")){timer.Start();await tick();}if(args.Contains("--smoke")){if(grid.ItemsSource==null)Environment.Exit(1);w.Close();}};new Application().Run(w);}
 }

@@ -34,6 +34,20 @@
 <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Padding" Value="16,10"/><Setter Property="FontSize" Value="12"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
 <Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Active}"/></Trigger></Style.Triggers></Style>
 <Style x:Key="cell" TargetType="TextBlock"><Setter Property="Margin" Value="16,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="FontSize" Value="13"/></Style>
+<Style TargetType="ScrollBar"><Style.Triggers><Trigger Property="Orientation" Value="Vertical">
+<Setter Property="Width" Value="9"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+<Track Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+<Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+<Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource Muted}" CornerRadius="3" Margin="2" Opacity=".46"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+<Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+</Track></ControlTemplate></Setter.Value></Setter></Trigger></Style.Triggers></Style>
+<Style TargetType="ComboBox"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+<Grid><ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+<ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="{DynamicResource Side}" CornerRadius="5" BorderBrush="{DynamicResource Line}" BorderThickness="1"><TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Muted}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"/></Border></ControlTemplate></ToggleButton.Template></ToggleButton>
+<ContentPresenter Margin="7,3,20,3" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False" TextElement.Foreground="{DynamicResource Ink}"/>
+<Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"><Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" MinWidth="60"><ScrollViewer MaxHeight="200"><ItemsPresenter/></ScrollViewer></Border></Popup></Grid>
+</ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border Name="option" Padding="9,6" Background="{DynamicResource Card}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="option" Property="Background" Value="{DynamicResource Active}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
 </Window.Resources>
 <Grid x:Name="panel">
 <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -46,7 +60,7 @@
 </StackPanel>
 <TextBlock Text="WORKSPACE" Style="{StaticResource small}" Margin="14,0,0,10"/>
 <Button Name="scan" Tag="&#xE9D9;" Content="Cache review"/>
-<Button Name="dev" Tag="&#xE8B7;" Content="Inspect folder" Margin="0,4"/>
+<Button Name="dev" Tag="&#xE838;" Content="Inspect folder" Margin="0,4"/>
 <Button Name="apps" Tag="&#xE71D;" Content="App storage"/>
 <Border Height="1" Background="{DynamicResource Line}" Margin="12,20"/>
 <Button Name="recover" Tag="&#xE777;" Content="Recovery"/>
@@ -65,7 +79,7 @@
 <Border Grid.Row="1" CornerRadius="18" Margin="0,22,0,0" BorderBrush="#364F50" BorderThickness="1">
 <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,.4"><GradientStop Color="#152729"/><GradientStop Color="#123936" Offset=".58"/><GradientStop Color="#13222F" Offset="1"/></LinearGradientBrush></Border.Background>
 <Grid Height="164" ClipToBounds="True" Margin="1,1">
-<Canvas Name="waves" HorizontalAlignment="Right" Width="555" IsHitTestVisible="False"><Canvas.RenderTransform><TranslateTransform x:Name="flow"/></Canvas.RenderTransform></Canvas>
+<Canvas Name="waves" HorizontalAlignment="Right" Width="515" IsHitTestVisible="False"><Canvas.RenderTransform><TranslateTransform x:Name="flow"/></Canvas.RenderTransform></Canvas>
 <StackPanel VerticalAlignment="Center" Margin="26,0">
 <TextBlock Name="metric" Foreground="#A8CAC3" FontWeight="SemiBold"/>
 <TextBlock Name="total" FontWeight="SemiBold" FontSize="46" Foreground="White" Margin="-2,0,0,6"/>
@@ -100,5 +114,5 @@
 <Button Name="restore" Background="#81EAC7" Foreground="#0B2D27" Content="Restore" Padding="15,10"/>
 <Button Name="erase" Foreground="#ED7781" Content="Erase permanently" Margin="6,0,0,0"/>
 <Button Name="move" Tag="&#xE7B8;" Background="#81EAC7" Foreground="#0B2D27" FontWeight="SemiBold" Content="Move to recovery" Padding="17,11"/></StackPanel>
-<StackPanel VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Name="selection" FontWeight="SemiBold" FontSize="13" Text="No files selected"/><TextBlock Name="status" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel>
+<StackPanel VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Name="selection" FontWeight="SemiBold" FontSize="13" Text="Select files to review"/><TextBlock Name="status" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel>
 </DockPanel></Grid></Grid></Window>
