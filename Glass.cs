@@ -21,19 +21,19 @@ partial class Vault {
  }
  static void Palette(Window w){
    var r=w.Resources;
-   r["Base"]=light?Gradient("#E6F1FF","#F1F6FD","#DBEBF8"):Gradient("#0B1222","#080D19","#0B101E");
+   r["Base"]=light?Gradient("#E6F1FF","#F1F6FD","#DBEBF8"):Gradient("#070A13","#0B0B18","#100C21");
    r["Side"]=light?Gradient("#A5FFFFFF","#97E1F3FF"):Gradient("#8B304868","#B8121D37","#98142036");
-   r["Card"]=light?Gradient("#DFFFFFFF","#99F9FCFF","#ACFFFFFF"):Gradient("#99344868","#9318243A","#A310182C","#961A2A42");
-   r["Edge"]=light?Gradient("#FFFFFFFF","#5686ACD7","#B3FFFFFF"):Gradient("#7AA7D6FF","#315687A9","#2240639B","#4B6591B4");
+   r["Card"]=light?Gradient("#DFFFFFFF","#99F9FCFF","#ACFFFFFF"):Gradient("#B422374B","#BB0E1B29","#BB090F1D","#AB122038");
+   r["Edge"]=light?Gradient("#FFFFFFFF","#5686ACD7","#B3FFFFFF"):Gradient("#AA24EBFF","#315687A9","#2240639B","#6777CEE2");
    r["Line"]=Tint(light?"#356D8FBA":"#307FA3D4");
    r["Muted"]=Tint(light?"#405674":"#B5C5DD");
    r["Ink"]=Tint(light?"#102646":"#F2F7FF");
-   r["Accent"]=Tint(light?"#174DAD":"#9DCEFF");
-   r["Active"]=light?Gradient("#BBCEE7FF","#A6B9DBFF"):Gradient("#98689EFF","#7D22519A","#5D194C78");
-   r["Blue"]=Gradient("#508FFF","#286CE1","#1A57CB");
-   r["Halo"]=Haze(.32,.09,.51,.49,light?"#559DCDFF":"#A42F62BA");
-   r["Teal"]=Haze(1,.56,.39,.55,light?"#563FD6DC":"#8A007F91");
-   r["Violet"]=Haze(.04,.94,.55,.44,light?"#436D96FF":"#6B383D9E");
+   r["Accent"]=Tint(light?"#174DAD":"#00F0FF");
+   r["Active"]=light?Gradient("#BBCEE7FF","#A6B9DBFF"):Gradient("#7434CEDC","#6435659A","#6636267E");
+   r["Blue"]=Gradient("#427AF8","#4741D7","#6436B6");
+   r["Halo"]=Haze(.32,.09,.51,.49,light?"#559DCDFF":"#4F0C82AA");
+   r["Teal"]=Haze(1,.56,.39,.55,light?"#563FD6DC":"#4807829B");
+   r["Violet"]=Haze(.04,.94,.55,.44,light?"#436D96FF":"#493D27A0");
    r["Danger"]=Tint(light?"#A41B40":"#FF95A6");r["SelectedRow"]=light?Gradient("#ABACD6FF","#7A8ABAFB"):Gradient("#804778CC","#632E68B4","#48418BE3");r["Good"]=Tint(light?"#006A66":"#69F1D1");
  }
  static Grid BackgroundLayers(Window owner,FrameworkElement child){
@@ -41,8 +41,47 @@ partial class Vault {
    foreach(string key in new[]{"Halo","Teal","Violet"})g.Children.Add(new Rectangle{Fill=(Brush)owner.Resources[key],IsHitTestVisible=false});
    g.Children.Add(child);return g;
  }
+  // XiphLoad-inspired chamfered frame. Vectors only change when the panel resizes.
+ static void Bezel(Border border){
+   if(border.Child==null||border.Tag as string=="framed")return;
+   border.Tag="framed";
+   var content=border.Child;var pad=border.Padding;
+   border.Child=null;border.Padding=new Thickness(0);border.CornerRadius=new CornerRadius(0);
+   border.BorderThickness=new Thickness(0);
+   var layout=new Grid();border.Child=layout;
+   layout.Children.Add(new Border{Padding=pad,Child=content});
+   var outline=new Path{IsHitTestVisible=false,StrokeThickness=1.3};
+   outline.SetResourceReference(Shape.StrokeProperty,"Edge");
+   var cyan=new Path{IsHitTestVisible=false,StrokeThickness=2};
+   cyan.SetResourceReference(Shape.StrokeProperty,"Accent");
+   var yellow=new Path{IsHitTestVisible=false,StrokeThickness=2,Stroke=Tint("#F6C842")};
+   var layer=new Canvas{IsHitTestVisible=false};layer.Children.Add(outline);layer.Children.Add(cyan);layer.Children.Add(yellow);layout.Children.Add(layer);
+   layout.SizeChanged+=delegate{
+     double x=layout.ActualWidth,y=layout.ActualHeight;
+     if(x<36||y<30)return;
+     double c=y<95?9:15;
+     var shape=new StreamGeometry();
+     using(var ctx=shape.Open()){
+       ctx.BeginFigure(new Point(c,0),true,true);
+       ctx.PolyLineTo(new[]{new Point(x-6,0),new Point(x,6),new Point(x,y-c),new Point(x-c,y),new Point(6,y),new Point(0,y-6),new Point(0,c)},true,false);
+     }
+     shape.Freeze();border.Clip=shape;outline.Data=shape;
+     var top=new StreamGeometry();
+     using(var ctx=top.Open()){
+       ctx.BeginFigure(new Point(1,c+10),false,false);
+       ctx.PolyLineTo(new[]{new Point(1,c),new Point(c,1),new Point(Math.Min(x-12,c+36),1)},true,false);
+       for(int i=0;i<3;i++){ctx.BeginFigure(new Point(x-36+i*6,5),false,false);ctx.LineTo(new Point(x-32+i*6,1),true,false);}
+     }
+     top.Freeze();cyan.Data=top;
+     var bottom=new StreamGeometry();using(var ctx=bottom.Open()){
+       ctx.BeginFigure(new Point(x-c-16,y-1),false,false);
+       ctx.PolyLineTo(new[]{new Point(x-c,y-1),new Point(x-1,y-c)},true,false);
+     }
+     bottom.Freeze();yellow.Data=bottom;
+   };
+ }
  static Border Sheet(Window w,UIElement child,double pad){
-   return new Border{Background=(Brush)w.Resources["Card"],BorderBrush=(Brush)w.Resources["Edge"],BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(15),Padding=new Thickness(pad),Child=child};
+   var card=new Border{Background=(Brush)w.Resources["Card"],BorderBrush=(Brush)w.Resources["Edge"],BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(7),Padding=new Thickness(pad),Child=child};Bezel(card);return card;
  }
  static void DialogShell(Window dlg,Window owner,FrameworkElement layout,string capture){
    dlg.Content=null;dlg.Content=BackgroundLayers(owner,layout);

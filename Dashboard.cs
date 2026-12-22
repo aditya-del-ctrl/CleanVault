@@ -27,14 +27,14 @@ partial class Vault {
  static long Measure(string root,out DateTime last,out bool incomplete){
    long n=0;last=Directory.GetLastWriteTime(root);incomplete=false;
    var queue=new Stack<string>();queue.Push(root);
-   while(queue.Count>0){
+   while(queue.Count>0&&!stop.IsCancellationRequested){
      var d=queue.Pop();
      try{
        if(Excluded(d)||!Plain(d)){incomplete=true;continue;}
-       foreach(var p in Directory.EnumerateFileSystemEntries(d)){
-         if(Excluded(p)||!Plain(p)){incomplete=true;continue;}
-         if(Directory.Exists(p)){queue.Push(p);continue;}
-         var f=new FileInfo(p);n+=f.Length;if(f.LastWriteTime>last)last=f.LastWriteTime;
+       foreach(var entry in new DirectoryInfo(d).EnumerateFileSystemInfos()){
+         if(stop.IsCancellationRequested)return n;if(Excluded(entry.FullName)||(entry.Attributes&(FileAttributes.ReparsePoint|FileAttributes.Offline|FileAttributes.System))!=0){incomplete=true;continue;}
+         if(entry is DirectoryInfo){queue.Push(entry.FullName);continue;}
+         var f=(FileInfo)entry;n+=f.Length;if(f.LastWriteTime>last)last=f.LastWriteTime;
        }
      }catch{skipped++;incomplete=true;}
    }
@@ -56,7 +56,7 @@ partial class Vault {
      percent.Text=Math.Round(meter.Value)+"%";
      for(int i=0;i<48;i++){
        var tick=new Border{CornerRadius=new CornerRadius(1.4),Margin=new Thickness(0,0,2,0)};
-       if(i<meter.Value*.48)tick.Background=new SolidColorBrush(Color.FromRgb(48,(byte)(114+2*i),(byte)(250-i)));
+       if(i<meter.Value*.48)tick.Background=new SolidColorBrush(Color.FromRgb(12,(byte)(184+i),(byte)(250-i)));
        else tick.SetResourceReference(Border.BackgroundProperty,"Line");
        gauge.Children.Add(tick);
      }
@@ -83,7 +83,7 @@ partial class Vault {
    var clock=System.Diagnostics.Stopwatch.StartNew();var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(24)};
    t.Tag=timer;timer.Tick+=delegate{
      if(t.Tag!=timer){timer.Stop();return;}
-     double f=Math.Min(1,clock.Elapsed.TotalSeconds/.5);
+     double f=Math.Min(1,clock.Elapsed.TotalSeconds/.23);
      t.Text=Size((long)(value*(1-Math.Pow(1-f,3))));if(f>=1)timer.Stop();
    };timer.Start();
  }

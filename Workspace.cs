@@ -9,7 +9,7 @@ using System.Collections.Generic;
 partial class Vault {
  static void StyleDialog(Window dlg,Window owner){
    foreach(string key in new[]{"Side","Base","Card","Ink","Line","Muted","Active","Accent","Edge","Blue","Good"})dlg.Resources[key]=owner.Resources[key];var ink=(Brush)owner.Resources["Ink"];var card=(Brush)owner.Resources["Card"];
-   dlg.Background=(Brush)owner.Resources["Base"];dlg.Foreground=ink;dlg.FontSize=14;
+   dlg.Background=(Brush)owner.Resources["Base"];dlg.Foreground=ink;dlg.FontSize=14;dlg.FontFamily=owner.FontFamily;
    Action<FrameworkElement> style=null;
    style=el=>{
      if(el is Panel)foreach(FrameworkElement child in ((Panel)el).Children)style(child);

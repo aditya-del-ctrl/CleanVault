@@ -30,7 +30,7 @@ partial class Vault {
  body.Children.Add(DialogTitle(w,"Settings","\uE713"));
  var box=new StackPanel();
  Func<string,bool,CheckBox> toggle=(title,state)=>new CheckBox{Style=(Style)w.Resources["switch"],Content=title,IsChecked=state,Foreground=(Brush)w.Resources["Ink"]};
- var m=toggle("Particle animation and transitions",sample||motion);
+ var m=toggle("Animated file blocks and transitions",sample||motion);
  var l=toggle("Light mode",light);
  var dailyOption=toggle("Daily cleanup while active",daily);
  var list=new ListBox{Height=78,Background=Brushes.Transparent,Foreground=(Brush)w.Resources["Ink"],BorderThickness=new Thickness(0),Margin=new Thickness(0,7,0,4)};
@@ -57,9 +57,7 @@ partial class Vault {
  static void Inventory(List<Item> items){
  foreach(string rel in new[]{@"npm-cache\_cacache",@"pip\Cache\http-v2",@"Yarn\Cache",@"pnpm\store",@"Google\Chrome\User Data\Default\Cache",@"Microsoft\Edge\User Data\Default\Cache",@"Mozilla\Firefox\Profiles",@"CrashDumps",@"Docker\wsl"}){
  var d=Path.Combine(local,rel);try{if(!Directory.Exists(d)||Excluded(d)||!Plain(d))continue;
- long bytes=0;var stack=new Stack<string>();stack.Push(d);bool partialSize=false;
- while(stack.Count>0){string dir=stack.Pop();try{foreach(var child in Directory.GetDirectories(dir))if(!Excluded(child)&&Plain(child))stack.Push(child);
- foreach(var path in Directory.GetFiles(dir))if(!Excluded(path)&&Plain(path))bytes+=new FileInfo(path).Length;}catch{skipped++;partialSize=true;}}
+ if(stop.IsCancellationRequested)return;DateTime last;bool partialSize;long bytes=Measure(d,out last,out partialSize);
  items.Add(new Item{kind=4,Category=rel.Split('\\')[0],Location=d,Size=Size(bytes)+(partialSize?" +":""),bytes=bytes,Modified="Review only"});
  }catch{skipped++;}}}
 }
