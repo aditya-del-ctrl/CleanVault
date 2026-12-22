@@ -16,8 +16,5 @@ partial class Vault {
    var root=new Uri("pack://application:,,,/");
    var type=new FontFamily(root,"./fonts/#Lato");
    w.Resources["Typeface"]=type;
-   var bitmap=new BitmapImage();
-   bitmap.BeginInit();bitmap.UriSource=new Uri(root,"dusk.png");bitmap.CacheOption=BitmapCacheOption.OnLoad;bitmap.EndInit();bitmap.Freeze();
-   ((Image)w.FindName("landscape")).Source=bitmap;
  }
 }

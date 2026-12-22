@@ -106,8 +106,8 @@
 </StackPanel><Grid/></DockPanel></Border>
 <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="242"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <Grid ClipToBounds="True">
-<Image Name="landscape" Stretch="UniformToFill" IsHitTestVisible="False"/>
-<Rectangle IsHitTestVisible="False"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#E40D1323"/><GradientStop Color="#920C152A" Offset=".36"/><GradientStop Color="#00101725" Offset=".78"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+<Grid Background="#080E23" ClipToBounds="True"><Grid.ColumnDefinitions><ColumnDefinition Width="74*"/><ColumnDefinition Width="26*"/></Grid.ColumnDefinitions><Canvas Grid.Column="1" Width="0" HorizontalAlignment="Left" IsHitTestVisible="False"><Image Name="field" Canvas.Left="-440" Width="800" Height="242" Stretch="Fill"><Image.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFFFFF"/><GradientStop Color="White" Offset=".24"/><GradientStop Color="White" Offset=".86"/><GradientStop Color="#00FFFFFF" Offset="1"/></LinearGradientBrush></Image.OpacityMask></Image></Canvas></Grid>
+<Rectangle IsHitTestVisible="False"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FA0D1323"/><GradientStop Color="#CA0C152A" Offset=".36"/><GradientStop Color="#00101725" Offset=".78"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
 <Rectangle Height="62" VerticalAlignment="Top" IsHitTestVisible="False"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#96061125"/><GradientStop Color="#00061125" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
 <StackPanel Name="captionActions" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,12,0" Orientation="Horizontal"/>
 <StackPanel Margin="38,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">

@@ -19,7 +19,7 @@ partial class Vault {
  motion=SystemParameters.ClientAreaAnimation&&!File.Exists(prefs+@"\still");
  daily=File.Exists(schedule);light=File.Exists(prefs+@"\light");}
  static void Settings(Window w,Grid panel,DataGrid grid){
- Action apply=()=>{Theme(w); var root=(Grid)w.Content;var story=(Storyboard)w.Resources["Orbit"];
+ Action apply=()=>{Theme(w);if(w.Tag is VaultField)((VaultField)w.Tag).Sync(); var root=(Grid)w.Content;var story=(Storyboard)w.Resources["Orbit"];
  story.Remove(w);panel.Opacity=1;if(motion&&w.WindowState!=WindowState.Minimized)story.Begin(w,true);};
  w.Loaded+=delegate{apply();};w.StateChanged+=delegate{apply();};
  bool sample=Environment.GetCommandLineArgs().Contains("--preview");
@@ -30,7 +30,7 @@ partial class Vault {
  body.Children.Add(DialogTitle(w,"Settings","\uE713"));
  var box=new StackPanel();
  Func<string,bool,CheckBox> toggle=(title,state)=>new CheckBox{Style=(Style)w.Resources["switch"],Content=title,IsChecked=state,Foreground=(Brush)w.Resources["Ink"]};
- var m=toggle("Animate transitions",sample||motion);
+ var m=toggle("Animate the vault and transitions",sample||motion);
  var l=toggle("Light mode",light);
  var dailyOption=toggle("Move old logs to recovery daily",daily);
  var list=new ListBox{Height=78,Background=Brushes.Transparent,Foreground=(Brush)w.Resources["Ink"],BorderThickness=new Thickness(0),Margin=new Thickness(0,7,0,4)};
