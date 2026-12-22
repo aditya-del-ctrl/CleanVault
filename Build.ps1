@@ -2,7 +2,7 @@ param([switch]$AppOnly,[switch]$Studio)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
-if($Studio -and !$AppOnly){throw "Use -AppOnly with -Studio"};$dest=if($Studio){"Debug/Flux"}else{"Debug"}
+if($Studio -and !$AppOnly){throw "Use -AppOnly with -Studio"};$dest=if($Studio){"Debug/Vault"}else{"Debug"}
 New-Item -ItemType Directory -Force $dest | Out-Null
 $writer=[Resources.ResourceWriter]::new((Join-Path $PWD "$dest/CleanVault.g.resources"))
 try {

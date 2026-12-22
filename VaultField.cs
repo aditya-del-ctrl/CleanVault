@@ -76,7 +76,15 @@ partial class Vault {
      int k=0;foreach(var s in new[]{"#52507EA5","#8A98A1FC","#86AEE7FF","#477371C8","#FFC8FAFF","#FFD3B7FF"})flecks[k++]=Tint(s);
      Sky();
      var scene=new DrawingGroup();scene.ClipGeometry=new RectangleGeometry(new Rect(-440,-121,800,242));
-     scene.Children.Add(sky);scene.Children.Add(frame);
+          // Rasterize the static streamlines once, without rebuilding the background each tick.
+     var backdrop=new DrawingVisual();
+     using(var dc=backdrop.RenderOpen()){
+       dc.PushTransform(new TranslateTransform(440,121));dc.DrawDrawing(sky);dc.Pop();
+     }
+     var cache=new System.Windows.Media.Imaging.RenderTargetBitmap(800,242,96,96,PixelFormats.Pbgra32);
+     cache.Render(backdrop);cache.Freeze();
+     scene.Children.Add(new ImageDrawing(cache,new Rect(-440,-121,800,242)));
+     scene.Children.Add(frame);
      surface.Source=new DrawingImage(scene);
      timer.Tick+=delegate{Tick();};
      owner.Activated+=delegate{Sync();};owner.Deactivated+=delegate{timer.Stop();};
@@ -90,7 +98,7 @@ partial class Vault {
      if(closed)return;
      timer.Stop();last=clock.Elapsed.TotalSeconds;
      if(motion&&!manual&&owner.IsActive&&owner.WindowState!=WindowState.Minimized){
-       timer.Interval=TimeSpan.FromMilliseconds(busy?33:50);timer.Start();
+       timer.Interval=TimeSpan.FromMilliseconds(busy?40:75);timer.Start();
      }else{fraction=desired;px=py=0;Draw();}
    }
    void Tick(){
