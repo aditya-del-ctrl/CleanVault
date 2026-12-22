@@ -2,11 +2,11 @@ param([switch]$AppOnly,[switch]$Studio)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
-if($Studio -and !$AppOnly){throw "Use -AppOnly with -Studio"};$dest=if($Studio){"Debug/Vault"}else{"Debug"}
+if($Studio -and !$AppOnly){throw "Use -AppOnly with -Studio"};$dest=if($Studio){"Debug/Stream"}else{"Debug"}
 New-Item -ItemType Directory -Force $dest | Out-Null
 $writer=[Resources.ResourceWriter]::new((Join-Path $PWD "$dest/CleanVault.g.resources"))
 try {
- foreach($item in 'Fonts/Lato-Regular.ttf','Fonts/Lato-Bold.ttf','Fonts/OFL.txt'){
+ foreach($item in 'Fonts/Lato-Regular.ttf','Fonts/Lato-Bold.ttf','Fonts/OFL.txt','VaultStream.gif'){
    $writer.AddResource($item.ToLowerInvariant(),[IO.MemoryStream]::new([IO.File]::ReadAllBytes((Resolve-Path $item))),$true)
  }
 } finally {$writer.Dispose()}
