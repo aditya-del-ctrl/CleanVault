@@ -15,7 +15,7 @@ partial class Vault {
    const int N=12800,S=320;
    readonly double[] x=new double[N], y=new double[N], z=new double[N], seed=new double[N];
    readonly byte[] pixels=new byte[S*S*4];
-   readonly WriteableBitmap map=new WriteableBitmap(S,S,96,96,PixelFormats.Bgra32,null);
+   readonly WriteableBitmap map=new WriteableBitmap(S,S,96,96,PixelFormats.Pbgra32,null);
    readonly DispatcherTimer timer=new DispatcherTimer(DispatcherPriority.Background);
    bool busy,closed;
    double time=1.4;
@@ -32,9 +32,9 @@ partial class Vault {
        double k=492/(3.8-pz);
        double px=160+(ca*u+sa*w)*f*k,h=160-py*k;
        double blue=Smooth(py/.75),red=Smooth(-py/.75);
-       double r=119-97*blue+131*red,g=31+80*blue+22*red,bl=232+23*blue-199*red;
+       double r=140-112*blue+112*red,g=39+87*blue+11*red,bl=232+23*blue-199*red;
        double rim=1-Math.Min(1,Math.Abs(pz));
-       double lum=(.24+.52*rim*rim+.34*Smooth((wave-.25)/.65))*(.85+.15*Math.Sin(t*1.4+s*62.8));
+       double lum=(.49+.28*rim*rim+.42*Smooth((wave-.25)/.65))*(.85+.15*Math.Sin(t*1.4+s*62.8));
        for(int j=(int)h-1;j<=(int)h+1;j++)for(int l=(int)px-1;l<=(int)px+1;l++){
          if(j<0||l<0||j>=S||l>=S)continue;
          double d=((px-l)*(px-l)+(h-j)*(h-j))/(.75+1.6*s);
@@ -49,6 +49,7 @@ partial class Vault {
      }
    }
    void Present(){map.WritePixels(new Int32Rect(0,0,S,S),pixels,S*4,0);}
+   public void TestFrame(){var first=(byte[])pixels.Clone();Draw(2.8);if(first.SequenceEqual(pixels)||!pixels.Any(v=>v>100))throw new Exception("Static sphere");Present();}
    public Orb(Window owner){
      var rng=new Random(14);
      for(int i=0;i<N;i++){

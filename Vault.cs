@@ -44,7 +44,7 @@ partial class Vault {
  if(mode==0)foreach(var r in roots)try{string d=Path.Combine(local,r);if(!Excluded(d)&&Directory.Exists(d)&&Plain(d))foreach(var p in Directory.GetFiles(d))try{int k=Kind(p);if(k>=0){var x=Read(p,k);if(x!=null)a.Add(x);}}catch{skipped++;}}catch{skipped++;}
  if(mode==2&&Directory.Exists(home)&&Plain(home))foreach(var d in Directory.GetDirectories(home))try{
  Guid g;if(!Guid.TryParseExact(Path.GetFileName(d),"N",out g)||!Plain(d)||!Plain(d+@"\info")||!Plain(d+@"\data"))continue;
- var lines=File.ReadAllLines(d+@"\info");var x=Read(d+@"\data",4);x.Location=lines[0];x.hash=lines[1];x.kind=Kind(x.Location);x.Category="Recovery";x.id=d;a.Add(x);}catch{skipped++;}
+ var lines=File.ReadAllLines(d+@"\info");var x=Read(d+@"\data",4);x.Location=lines[0];x.hash=lines[1];x.kind=Kind(x.Location);x.Category=x.kind<0?"Unknown":labels[x.kind];x.id=d;a.Add(x);}catch{skipped++;}
  if(mode==3)Inventory(a);if(mode==1){
  var stack=new Stack<string>();stack.Push(folder);
  while(stack.Count>0){var d=stack.Pop();try{if(Excluded(d)||!Plain(d)||d==home||d==prefs)continue;
@@ -83,7 +83,7 @@ partial class Vault {
  Change(Scan(0,"").Single(),0);var b=Scan(2,"").Single();File.WriteAllText(p,"new");try{Change(b,1);throw new Exception();}catch(IOException){}
  if(File.ReadAllText(p)!="new")throw new Exception();File.Delete(p);Change(b,1);if(File.ReadAllText(p)!="fixture")throw new Exception();
  Change(Scan(0,"").Single(),0);Change(Scan(2,"").Single(),2);if(Scan(2,"").Count!=0||Directory.GetFiles(local+@"\Temp").Length!=2)throw new Exception();
- MoreTests();Dashboard(w,grid);Settings(w,panel,grid);w.Show();w.UpdateLayout();Celebrate(w);w.Close();return;}
+ MoreTests();new Orb(w).TestFrame();Dashboard(w,grid);Settings(w,panel,grid);w.Show();w.UpdateLayout();Celebrate(w);w.Close();return;}
  Load();new Orb(w);Dashboard(w,grid);Settings(w,panel,grid);int mode=0;string folder="";
  var filter=(TextBox)w.FindName("filter");
  Func<string,TextBlock> label=n=>(TextBlock)w.FindName(n);
@@ -98,13 +98,13 @@ partial class Vault {
  label("emptyNote").Text=has?"Try a different filename, folder or category.":new[]{"Only eligible files older than 30 days appear here.","Choose another folder to inspect.","Files you move here can be restored.","Only supported locations are included."}[mode];
  };
  filter.TextChanged+=delegate{if(grid.ItemsSource!=null){grid.Items.Filter=row=>{var x=(Item)row;return (x.Location+" "+x.Category).IndexOf(filter.Text,StringComparison.OrdinalIgnoreCase)>=0;};update();}};
- Action selection=()=>{if(mode==1||mode==3)label("selection").Text="Read-only view";foreach(string key in new[]{"move","restore","erase"})btn(key).IsEnabled=!preview&&grid.SelectedItems.Count>0;};
+ Action selection=()=>{if(mode==0)label("help").Text=grid.SelectedItems.Count>0?"Check all paths before confirming the move.":"Hold Ctrl to select multiple files.";if(mode==1||mode==3)label("selection").Text="Read-only view";foreach(string key in new[]{"move","restore","erase"})btn(key).IsEnabled=(mode==0||mode==2)&&grid.SelectedItems.Count>0;};
  grid.SelectionChanged+=delegate{selection();};selection();
  Func<int,Task> scan=async m=>{
 
  string active=new[]{"scan","dev","recover","apps"}[m];
  foreach(var key in new[]{"scan","dev","recover","apps"}){var b=btn(key);b.ClearValue(Button.BackgroundProperty);b.ClearValue(Button.ForegroundProperty);if(key==active){b.SetResourceReference(Button.BackgroundProperty,"Active");b.SetResourceReference(Button.ForegroundProperty,"Accent");}}
- label("state").Text="Scanning";label("guard").Text=m==2?"Restore or erase manually":m==0?(daily?"Daily review enabled":"Manual cleanup"):"Read-only scan";label("help").Text=new[]{"Select files to review. Hold Ctrl to select more than one.","Project files and dependencies stay in place.","Erasing a recovery copy cannot be undone.","Folder totals can include active data."}[m];filter.Clear();label("metric").Text=new[]{"Ready for review","Storage inspected","In recovery","App storage"}[m];
+ label("state").Text="Scanning";((StackPanel)w.FindName("groups")).Children.Clear();((StackPanel)w.FindName("empty")).Visibility=Visibility.Collapsed;label("results").Text="Scanning…";label("guard").Text=m==2?"Restore or erase manually":m==0?(daily?"Daily review enabled":"Manual cleanup"):"Read-only scan";label("help").Text=new[]{"Select files to review. Hold Ctrl to select more than one.","Project files and dependencies stay in place.","Erasing a recovery copy cannot be undone.","Folder totals can include active data."}[m];filter.Clear();label("metric").Text=new[]{"Ready for review","Storage inspected","In recovery","App storage"}[m];
  label("summary").Text="Scanning folders…";
  mode=m;total.Tag=null;panel.IsEnabled=false;grid.ItemsSource=null;status.Text="Scanning…";total.Text="···";
  title.Text=new[]{"Storage overview","Project inspection","Recovery","App storage"}[m];
@@ -113,8 +113,14 @@ partial class Vault {
  if(preview){label("capacity").Text="186 GB free of 512 GB";((ProgressBar)w.FindName("usage")).Value=64;}if(preview&&!args.Contains("--empty")){
  int i=0;foreach(string name in new[]{"build_0412.tmp","2026-07-12T12_14_08_623Z-debug-0.log","workspace_cache.tmp","install_2084.tmp","session_data.tmp","fc32444e3b20ad56095a0c6d1e2830c8c8a384b4104a099f1c3fd553"}){
  int k=i==1?0:i==5?1:2;long n=new long[]{61,43,31,25,17,9}[i]*1048576L;
- if(m==2&&i>1)break;list.Add(new Item{kind=k,Category=m==2?"Recovery":labels[k],Location=@"C:\Users\Demo\AppData\Local\"+roots[k]+@"\"+name,Modified="2026-07-"+(18-i),bytes=n,Size=Size(n)});i++;}
+ if(m==2&&i>1)break;list.Add(new Item{kind=k,Category=labels[k],Location=@"C:\Users\Demo\AppData\Local\"+roots[k]+@"\"+name,Modified="2026-07-"+(18-i),bytes=n,Size=Size(n)});i++;}
  label("capacity").Text="186 GB free of 512 GB";((ProgressBar)w.FindName("usage")).Value=64;}
+ if(preview&&(m==1||m==3)){
+ list.Clear();int ix=0;
+ foreach(var name in m==1?new[]{"node_modules",".venv","target","dist"}:new[]{"npm-cache","pip","Yarn","pnpm"}){
+ long length=new long[]{1514,937,587,288}[ix++]*1048576L;
+ list.Add(new Item{kind=3,Category=name,Location=(m==1?@"D:\Projects\Studio\":@"C:\Users\Demo\AppData\Local\")+name,Modified=m==1?"2026-06-14":"Review only",bytes=length,Size=Size(length)});}
+}
  grid.ItemsSource=list;update();selection();label("state").Text=skipped==0?"●  Scan complete":"●  Partial scan";
  label("summary").Text=list.Count+(list.Count==1?" item":" items")+"    /    "+new[]{"30 days or older","Read-only analysis","Stored locally","Read-only analysis"}[m];Transition(total,list.Sum(x=>x.bytes));
  status.Text=list.Count+" items   •   "+skipped+" skipped   •   "+new[]{"Moving files to recovery does not free disk space.","Read only • Dependency folders and files ≥ 100 MB","Restore to original path or erase permanently to free space.","Folder totals include active data. These are not reclaimable estimates."}[m];
@@ -124,7 +130,7 @@ partial class Vault {
  btn("dev").Click+=async delegate{using(var f=new System.Windows.Forms.FolderBrowserDialog()){if(f.ShowDialog()==System.Windows.Forms.DialogResult.OK){folder=f.SelectedPath;await scan(1);}}};
  foreach(var name in new[]{"move","restore","erase"})btn(name).Click+=async delegate{
  int op=Array.IndexOf(new[]{"move","restore","erase"},name);var rows=grid.SelectedItems.Cast<Item>().ToList();if(rows.Count==0){MessageBox.Show("Select files first.");return;}
- if(!Confirm(w,rows,op))return;
+ if(preview||!Confirm(w,rows,op))return;
  panel.IsEnabled=false;int failed=0;await Task.Run(()=>{foreach(var x in rows)try{Change(x,op);Log(new[]{"Moved","Restored","Erased"}[op],x);}catch{failed++;}});await scan(mode);if(failed==0)Celebrate(w);status.Text=(rows.Count-failed)+" completed • "+failed+" skipped or incomplete • "+(op==2?"Erased recovery copies":op==1?"Restored to original paths":"Files moved to Recovery");};
   var timer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMinutes(5)};
  Func<Task> tick=async ()=>{
@@ -137,10 +143,10 @@ partial class Vault {
  w.Loaded+=async delegate{await scan(0);if(preview){
  await Task.Delay(400);Preview(w,grid,args.Contains("--empty")?"empty.png":"workspace.png");
  if(!args.Contains("--empty")){
- grid.SelectedItems.Add(grid.Items[0]);grid.SelectedItems.Add(grid.Items[1]);await Task.Delay(150);Preview(w,grid,"selected.png");grid.UnselectAll();filter.Text="npm";if(grid.Items.Count!=1)Environment.Exit(2);
+ grid.SelectedItems.Add(grid.Items[0]);grid.SelectedItems.Add(grid.Items[1]);await Task.Delay(150);Preview(w,grid,"selected.png");if(!btn("move").IsEnabled||Confirm(w,grid.SelectedItems.Cast<Item>().ToList(),0,true))Environment.Exit(5);grid.UnselectAll();if(btn("move").IsEnabled)Environment.Exit(6);filter.Text="npm";if(grid.Items.Count!=1)Environment.Exit(2);
  filter.Text="missing-folder";if(grid.Items.Count!=0)Environment.Exit(3);
  filter.Clear();if(grid.Items.Count!=6)Environment.Exit(4);
- await scan(2);await Task.Delay(200);Preview(w,grid,"recovery.png");await scan(0);light=true;Theme(w);await Task.Delay(300);Preview(w,grid,"light.png");
+ await scan(2);grid.SelectedItems.Add(grid.Items[0]);if(!btn("restore").IsEnabled||!btn("erase").IsEnabled)Environment.Exit(7);await Task.Delay(200);Preview(w,grid,"recovery.png");foreach(int m in new[]{1,3}){await scan(m);grid.SelectedItems.Add(grid.Items[0]);if(btn("move").IsEnabled||btn("erase").IsEnabled||btn("restore").IsEnabled)Environment.Exit(8);await Task.Delay(120);Preview(w,grid,m==1?"projects.png":"apps.png");}await scan(0);light=true;Theme(w);await Task.Delay(300);Preview(w,grid,"light.png");
  }
  w.Close();return;}if(!args.Contains("--smoke")){timer.Start();await tick();}if(args.Contains("--smoke")){if(grid.ItemsSource==null)Environment.Exit(1);w.Close();}};new Application().Run(w);}
 }
