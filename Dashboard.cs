@@ -48,32 +48,19 @@ partial class Vault {
    return new Item{Category=n,kind=3,Location=p,Modified=last.ToString("yyyy-MM-dd"),Size=Size(bytes)+(incomplete?" +":""),bytes=bytes,Notes=manifest==null?"No recognized dependency manifest nearby":"Nearby file: "+manifest};
  }
  static void Dashboard(Window w,DataGrid table){
-   var gauge=(System.Windows.Controls.Primitives.UniformGrid)w.FindName("gauge");
-   var percent=(TextBlock)w.FindName("percent");
    var meter=(ProgressBar)w.FindName("usage");
-   Action paint=()=>{
-     gauge.Children.Clear();
-     percent.Text=Math.Round(meter.Value)+"%";
-     for(int i=0;i<48;i++){
-       var tick=new Border{CornerRadius=new CornerRadius(1.4),Margin=new Thickness(0,0,2,0)};
-       if(i<meter.Value*.48)tick.Background=new SolidColorBrush(Color.FromRgb(12,(byte)(184+i),(byte)(250-i)));
-       else tick.SetResourceReference(Border.BackgroundProperty,"Line");
-       gauge.Children.Add(tick);
-     }
-   };
-   meter.ValueChanged+=delegate{paint();};paint();
    var drive=(ComboBox)w.FindName("drive");
    foreach(var d in DriveInfo.GetDrives())try{if(d.IsReady && (d.DriveType==DriveType.Fixed||d.DriveType==DriveType.Removable))drive.Items.Add(d.Name);}catch{}
    drive.SelectionChanged+=delegate{
      try{var d=new DriveInfo((string)drive.SelectedItem);
        ((TextBlock)w.FindName("capacity")).Text=Size(d.AvailableFreeSpace)+" free of "+Size(d.TotalSize);
        var bar=(ProgressBar)w.FindName("usage");bar.Value=100.0*(1-(double)d.TotalFreeSpace/d.TotalSize);
-     }catch{((TextBlock)w.FindName("capacity")).Text="Drive unavailable";meter.Value=0;percent.Text="—";}
+     }catch{((TextBlock)w.FindName("capacity")).Text="Drive unavailable";meter.Value=0;}
    };
    drive.SelectedItem=Path.GetPathRoot(local);
    table.SelectionChanged+=delegate{
      var list=table.SelectedItems.Cast<Item>().ToList();
-     ((TextBlock)w.FindName("selection")).Text=list.Count==0?"No files selected":list.Count+" selected • "+Size(list.Sum(x=>x.bytes));
+     ((TextBlock)w.FindName("selection")).Text=list.Count==0?"No files selected":list.Count+" selected  ·  "+Size(list.Sum(x=>x.bytes));
    };
  }
  static void Transition(TextBlock t,long value){

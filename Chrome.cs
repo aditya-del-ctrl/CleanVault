@@ -45,8 +45,8 @@ partial class Vault {
      var b=new Button{Content=glyph,FontFamily=new FontFamily("Segoe MDL2 Assets"),FontSize=13,
        ToolTip=name,Width=37,Height=34,Padding=new Thickness(0),Style=(Style)owner.FindResource(typeof(Button)),
        VerticalAlignment=VerticalAlignment.Center,HorizontalContentAlignment=HorizontalAlignment.Center};
-     b.SetResourceReference(Control.ForegroundProperty,"Ink");
-     if(name=="Close"){b.SetResourceReference(Control.ForegroundProperty,"Danger");b.Background=Tint("#18FF4666");}
+     if(main)b.Foreground=Brushes.White;else b.SetResourceReference(Control.ForegroundProperty,"Ink");
+     if(!main&&name=="Close"){b.SetResourceReference(Control.ForegroundProperty,"Danger");b.Background=Tint("#18FF4666");}
      b.Click+=delegate{command();};
      AutomationProperties.SetName(b,name);
      WindowChrome.SetIsHitTestVisibleInChrome(b,true);

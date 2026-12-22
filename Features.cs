@@ -30,9 +30,9 @@ partial class Vault {
  body.Children.Add(DialogTitle(w,"Settings","\uE713"));
  var box=new StackPanel();
  Func<string,bool,CheckBox> toggle=(title,state)=>new CheckBox{Style=(Style)w.Resources["switch"],Content=title,IsChecked=state,Foreground=(Brush)w.Resources["Ink"]};
- var m=toggle("Animated file blocks and transitions",sample||motion);
+ var m=toggle("Animate transitions",sample||motion);
  var l=toggle("Light mode",light);
- var dailyOption=toggle("Daily cleanup while active",daily);
+ var dailyOption=toggle("Move old logs to recovery daily",daily);
  var list=new ListBox{Height=78,Background=Brushes.Transparent,Foreground=(Brush)w.Resources["Ink"],BorderThickness=new Thickness(0),Margin=new Thickness(0,7,0,4)};
  if(sample)list.Items.Add(@"D:\Projects\Studio");else foreach(var p in excludes)list.Items.Add(p);
  Func<string,Button> action=text=>new Button{Content=text,Style=(Style)w.FindResource(typeof(Button)),Foreground=(Brush)w.Resources["Ink"],Background=(Brush)w.Resources["Side"],BorderBrush=(Brush)w.Resources["Edge"],HorizontalContentAlignment=HorizontalAlignment.Center,Padding=new Thickness(14,8,14,8)};
@@ -41,7 +41,7 @@ partial class Vault {
  var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,14,0,0)};buttons.Children.Add(cancel);buttons.Children.Add(save);DockPanel.SetDock(buttons,Dock.Bottom);body.Children.Add(buttons);
  var display=new StackPanel();display.Children.Add(Caption(w,"Appearance",16,true));display.Children.Add(m);display.Children.Add(l);
  box.Children.Add(Sheet(w,display,14));
- var scheduleBox=new StackPanel();scheduleBox.Children.Add(dailyOption);scheduleBox.Children.Add(Caption(w,"Moves only npm logs and pip version checks aged 30 days or more to Recovery. Files are never erased automatically.",12,false));
+ var scheduleBox=new StackPanel();scheduleBox.Children.Add(dailyOption);scheduleBox.Children.Add(Caption(w,"While CleanVault is active, move npm logs and pip version checks over 30 days old to recovery. Nothing is deleted automatically.",12,false));
  var scheduleSheet=Sheet(w,scheduleBox,14);scheduleSheet.Margin=new Thickness(0,10,0,10);box.Children.Add(scheduleSheet);
  var excluded=new StackPanel();excluded.Children.Add(Caption(w,"Protected folders",16,true));excluded.Children.Add(list);
  var pair=new StackPanel{Orientation=Orientation.Horizontal};remove.Margin=new Thickness(8,0,0,0);remove.IsEnabled=false;list.SelectionChanged+=delegate{remove.IsEnabled=list.SelectedIndex>=0;};pair.Children.Add(add);pair.Children.Add(remove);excluded.Children.Add(pair);
@@ -53,7 +53,7 @@ partial class Vault {
  excludes=list.Items.Cast<string>().ToList();motion=m.IsChecked==true;light=l.IsChecked==true;
  File.WriteAllLines(prefs+@"\exclude.txt",excludes);
  foreach(var key in new[]{"still","light"}){var path=Path.Combine(prefs,key);if(key=="still"?!motion:light)File.WriteAllText(path,"1");else File.Delete(path);}
- daily=dailyOption.IsChecked==true;if(daily&&!File.Exists(schedule))File.WriteAllText(schedule,"");else if(!daily&&File.Exists(schedule))File.Delete(schedule);apply();((TextBlock)w.FindName("guard")).Text=((Button)w.FindName("move")).Visibility==Visibility.Visible?(daily?"Daily review enabled":"Manual cleanup"):((TextBlock)w.FindName("guard")).Text;dialog.Close();}catch(Exception ex){MessageBox.Show(ex.Message);}};DialogShell(dialog,w,body,sample?"settings.png":null);dialog.ShowDialog();};}
+ daily=dailyOption.IsChecked==true;if(daily&&!File.Exists(schedule))File.WriteAllText(schedule,"");else if(!daily&&File.Exists(schedule))File.Delete(schedule);apply();dialog.Close();}catch(Exception ex){MessageBox.Show(ex.Message);}};DialogShell(dialog,w,body,sample?"settings.png":null);dialog.ShowDialog();};}
  static void Inventory(List<Item> items){
  foreach(string rel in new[]{@"npm-cache\_cacache",@"pip\Cache\http-v2",@"Yarn\Cache",@"pnpm\store",@"Google\Chrome\User Data\Default\Cache",@"Microsoft\Edge\User Data\Default\Cache",@"Mozilla\Firefox\Profiles",@"CrashDumps",@"Docker\wsl"}){
  var d=Path.Combine(local,rel);try{if(!Directory.Exists(d)||Excluded(d)||!Plain(d))continue;

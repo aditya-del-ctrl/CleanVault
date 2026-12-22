@@ -1,5 +1,7 @@
 # CleanVault
 
+The Windows build embeds [Lato](https://github.com/google/fonts/tree/main/ofl/lato) with its [SIL Open Font License](Fonts/OFL.txt). The landscape is AI-generated. No system font installation is required.
+
 CleanVault is a Windows desktop app for reviewing storage and moving selected old files to local recovery. It runs without administrator rights. This preview is unsigned. Windows may block it. Keep your security settings enabled.
 
 ## Installation and removal
