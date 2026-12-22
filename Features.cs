@@ -23,12 +23,12 @@ partial class Vault {
  story.Remove(w);panel.Opacity=1;if(motion&&w.WindowState!=WindowState.Minimized)story.Begin(w,true);};
  w.Loaded+=delegate{apply();};w.StateChanged+=delegate{apply();};
  ((Button)w.FindName("history")).Click+=delegate{
- var path=prefs+@"\history.txt";var dialog=new Window{Owner=w,Title="Cleanup history • most recent first",Width=560,Height=420,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=new ListBox{ItemsSource=File.Exists(path)?File.ReadLines(path).Reverse().Take(500).ToArray():new[]{"No actions recorded."}}};StyleDialog(dialog,w);dialog.ShowDialog();};
+ var path=prefs+@"\history.txt";var dialog=new Window{Owner=w,Title="Cleanup history • most recent first",Width=610,Height=460,WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=new ListBox{ItemsSource=File.Exists(path)?File.ReadLines(path).Reverse().Take(500).ToArray():new[]{"No actions recorded."}}};StyleDialog(dialog,w);dialog.ShowDialog();};
  ((Button)w.FindName("options")).Click+=delegate{
- var dialog=new Window{Owner=w,Title="Appearance and protected folders",Width=625,Height=555,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+ var dialog=new Window{Owner=w,Title="Appearance and protected folders",Width=625,Height=610,WindowStartupLocation=WindowStartupLocation.CenterOwner};
  var box=new StackPanel{Margin=new Thickness(20)};dialog.Content=box;
- var m=new CheckBox{Content="Animate background and status rings",IsChecked=motion};var l=new CheckBox{Content="Light mode",IsChecked=light,Margin=new Thickness(0,10,0,12)};
- var dailyOption=new CheckBox{Content="Daily while active • move 30+ day npm logs and pip checks to Recovery",IsChecked=daily,Margin=new Thickness(0,0,0,12)};var list=new ListBox{Height=175};foreach(var p in excludes)list.Items.Add(p);
+ box.Children.Add(new TextBlock{Text="Settings",FontWeight=FontWeights.SemiBold,FontSize=24,Margin=new Thickness(0,0,0,14)});var m=new CheckBox{Content="Animate the particle sphere and transitions",IsChecked=motion};var l=new CheckBox{Content="Light mode",IsChecked=light,Margin=new Thickness(0,10,0,12)};
+ var dailyOption=new CheckBox{Content="Daily while active • move 30+ day npm logs and pip checks to Recovery",IsChecked=daily,Margin=new Thickness(0,0,0,12)};var list=new ListBox{Height=145};foreach(var p in excludes)list.Items.Add(p);
  var add=new Button{Content="Protect folder…"};var remove=new Button{Content="Remove selected exclusion"};var save=new Button{Content="Save settings",Height=46};
  foreach(var c in new UIElement[]{m,l,dailyOption,new TextBlock{Text="Excluded from scans and cleanup"},list,add,remove,save})box.Children.Add(c);
  add.Click+=delegate{using(var f=new System.Windows.Forms.FolderBrowserDialog()){if(f.ShowDialog()==System.Windows.Forms.DialogResult.OK&&!list.Items.Contains(f.SelectedPath))list.Items.Add(f.SelectedPath);}};

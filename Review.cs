@@ -10,7 +10,7 @@ using System.Windows.Shapes;
 partial class Vault {
  static bool Confirm(Window owner,List<Item> rows,int op){
    string action=new[]{"Move to Recovery","Restore","Erase permanently"}[op];
-   var dlg=new Window{Title="CleanVault  •  "+action,Owner=owner,Width=720,Height=410,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=new SolidColorBrush(Color.FromRgb(19,26,48)),Foreground=Brushes.White};
+   var dlg=new Window{Title="CleanVault  •  "+action,Owner=owner,Width=720,Height=410,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=(Brush)owner.Resources["Side"],Foreground=(Brush)owner.Resources["Ink"]};
    var layout=new DockPanel{Margin=new Thickness(22)};dlg.Content=layout;
    var heading=new TextBlock{Text=action+"  •  "+rows.Count+" items  •  "+Size(rows.Sum(x=>x.bytes)),FontSize=21,Margin=new Thickness(0,0,0,10)};
    DockPanel.SetDock(heading,Dock.Top);layout.Children.Add(heading);
@@ -21,7 +21,7 @@ partial class Vault {
    var accept=new Button{Content=action,Padding=new Thickness(20,8,20,8),Margin=new Thickness(10,0,0,0),Background=op==2?Brushes.Maroon:Brushes.DarkSlateBlue,Foreground=Brushes.White};
    accept.Click+=delegate{dlg.DialogResult=true;};actions.Children.Add(cancel);actions.Children.Add(accept);
    DockPanel.SetDock(actions,Dock.Bottom);layout.Children.Add(actions);
-   var paths=new ListBox{ItemsSource=rows.Select(x=>x.Size+"    "+x.Location).ToArray()};layout.Children.Add(paths);
+   var paths=new ListBox{ItemsSource=rows.Select(x=>x.Size+"    "+x.Location).ToArray()};layout.Children.Add(paths);StyleDialog(dlg,owner);accept.Background=op==2?Tint("#AD3048"):Tint("#296CE0");accept.Foreground=Brushes.White;
    dlg.Loaded+=delegate{cancel.Focus();};return dlg.ShowDialog()==true;
  }
  static void Celebrate(Window w){
