@@ -84,7 +84,12 @@ partial class Vault {
    var card=new Border{Background=(Brush)w.Resources["Card"],BorderBrush=(Brush)w.Resources["Edge"],BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(7),Padding=new Thickness(pad),Child=child};Bezel(card);return card;
  }
  static void DialogShell(Window dlg,Window owner,FrameworkElement layout,string capture){
-   dlg.Content=null;dlg.Content=BackgroundLayers(owner,layout);
+   dlg.Content=null;
+   var surface=BackgroundLayers(owner,layout);
+   var controls=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0,15,16,0)};
+   surface.Children.Add(controls);dlg.Content=surface;
+   dlg.MinWidth=Math.Max(460,dlg.MinWidth);dlg.MinHeight=Math.Max(330,dlg.MinHeight);
+   EdgeWindow(dlg,owner,controls,false);
    dlg.SourceInitialized+=delegate{try{int dark=light?0:1;DwmSetWindowAttribute(new WindowInteropHelper(dlg).Handle,20,ref dark,4);}catch{}};
    if(capture!=null)dlg.Loaded+=async delegate{await Task.Delay(230);Preview(dlg,null,capture);dlg.DialogResult=false;};
  }

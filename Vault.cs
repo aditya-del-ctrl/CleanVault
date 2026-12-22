@@ -71,10 +71,10 @@ partial class Vault {
  [DllImport("dwmapi.dll")]static extern int DwmSetWindowAttribute(IntPtr h,int a,ref int v,int n);
  [STAThread]public static void Main(string[] args){
  var w=(Window)XamlReader.Parse(new StreamReader(typeof(Vault).Assembly.GetManifestResourceStream("ui")).ReadToEnd());
- foreach(var part in new[]{"navFrame","heroFrame","diskFrame","filesFrame","groupFrame","actionFrame"})Bezel((Border)w.FindName(part));
+ foreach(var part in new[]{"heroFrame","diskFrame","filesFrame","groupFrame","actionFrame"})Bezel((Border)w.FindName(part));
  Func<string,Button> btn=n=>(Button)w.FindName(n);
  var grid=(DataGrid)w.FindName("grid");var status=(TextBlock)w.FindName("status");var total=(TextBlock)w.FindName("total");var title=(TextBlock)w.FindName("title");var panel=(Grid)w.FindName("panel");
- w.SourceInitialized+=delegate{try{int v=1;var h=new WindowInteropHelper(w).Handle;DwmSetWindowAttribute(h,20,ref v,4);v=2;DwmSetWindowAttribute(h,38,ref v,4);}catch{}};
+ EdgeWindow(w,w,(Panel)w.FindName("captionActions"),true);
  if(args.Contains("--test")){
  local=Path.Combine(Path.GetTempPath(),"CVtest"+Guid.NewGuid().ToString("N"));home=Path.Combine(local,"Recovery");Directory.CreateDirectory(local+@"\Temp");
  string p=local+@"\Temp\sample123.tmp";Action seed=()=>{File.WriteAllText(p,"fixture");File.SetCreationTimeUtc(p,DateTime.UtcNow.AddDays(-40));File.SetLastWriteTimeUtc(p,DateTime.UtcNow.AddDays(-40));};
@@ -163,10 +163,10 @@ partial class Vault {
  w.Loaded+=async delegate{await scan(0);if(preview){
  await Task.Delay(400);Preview(w,grid,args.Contains("--empty")?"empty.png":"workspace.png");
  if(!args.Contains("--empty")){
- foreach(string tab in new[]{"options","history"})btn(tab).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));grid.SelectedItems.Add(grid.Items[0]);grid.SelectedItems.Add(grid.Items[1]);await Task.Delay(150);Preview(w,grid,"selected.png");blocks.Set(0,82*1048576L,4,false);blocks.Set(0,186*1048576L,6,false);if(!btn("move").IsEnabled||Confirm(w,grid.SelectedItems.Cast<Item>().ToList(),0,true))Environment.Exit(5);grid.UnselectAll();if(btn("move").IsEnabled)Environment.Exit(6);filter.Text="npm";if(grid.Items.Count!=1)Environment.Exit(2);
+ if(w.WindowStyle!=WindowStyle.None||((Panel)w.FindName("captionActions")).Children.Count!=3)Environment.Exit(12);foreach(string tab in new[]{"options","history"})btn(tab).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));grid.SelectedItems.Add(grid.Items[0]);grid.SelectedItems.Add(grid.Items[1]);await Task.Delay(150);Preview(w,grid,"selected.png");blocks.Set(0,82*1048576L,4,false);blocks.Set(0,186*1048576L,6,false);if(!btn("move").IsEnabled||Confirm(w,grid.SelectedItems.Cast<Item>().ToList(),0,true))Environment.Exit(5);grid.UnselectAll();if(btn("move").IsEnabled)Environment.Exit(6);filter.Text="npm";if(grid.Items.Count!=1)Environment.Exit(2);
  filter.Text="missing-folder";if(grid.Items.Count!=0)Environment.Exit(3);
  filter.Clear();if(grid.Items.Count!=6)Environment.Exit(4);
  await scan(2);grid.SelectedItems.Add(grid.Items[0]);if(!btn("restore").IsEnabled||!btn("erase").IsEnabled)Environment.Exit(7);await Task.Delay(200);Preview(w,grid,"recovery.png");foreach(int m in new[]{1,3}){await scan(m);grid.SelectedItems.Add(grid.Items[0]);if(btn("move").IsEnabled||btn("erase").IsEnabled||btn("restore").IsEnabled)Environment.Exit(8);await Task.Delay(120);Preview(w,grid,m==1?"projects.png":"apps.png");}await scan(0);light=true;Theme(w);await Task.Delay(300);Preview(w,grid,"light.png");
  }
- w.Close();return;}if(!args.Contains("--smoke")){timer.Start();await tick();}if(args.Contains("--smoke")){if(grid.ItemsSource==null)Environment.Exit(1);w.Close();}};new Application().Run(w);}
+ if(args.Contains("--empty"))await CheckFrame(w);else w.Close();return;}if(!args.Contains("--smoke")){timer.Start();await tick();}if(args.Contains("--smoke")){if(grid.ItemsSource==null)Environment.Exit(1);w.Close();}};new Application().Run(w);}
 }
