@@ -87,7 +87,7 @@ partial class Vault {
  Load();new Orb(w);Dashboard(w,grid);Settings(w,panel,grid);int mode=0;string folder="";
  var filter=(TextBox)w.FindName("filter");
  Func<string,TextBlock> label=n=>(TextBlock)w.FindName(n);
- bool preview=args.Contains("--preview");
+ bool preview=args.Contains("--preview");if(preview)w.Dispatcher.UnhandledException+=(sender,error)=>{File.WriteAllText("preview-error.txt",error.Exception.ToString());Environment.Exit(9);};
  if(preview){daily=false;motion=false;light=false;w.Width=1210;w.Height=800;w.WindowState=WindowState.Normal;}
  Action update=()=>{
  Breakdown(w,grid.Items.Cast<Item>());int count=grid.Items.Count;bool has=filter.Text.Length!=0;

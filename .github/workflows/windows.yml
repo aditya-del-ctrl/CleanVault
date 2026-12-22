@@ -36,7 +36,7 @@ jobs:
         run: |
           foreach($arguments in '--preview','--preview --empty'){
             $p=Start-Process .\Debug\CleanVault.exe -ArgumentList $arguments -PassThru
-            if(!$p.WaitForExit(30000) -or $p.ExitCode -ne 0){throw 'Preview failed'}
+            if(!$p.WaitForExit(30000) -or $p.ExitCode -ne 0){if(Test-Path preview-error.txt){Get-Content preview-error.txt};throw "Preview failed $($p.ExitCode)"}
           }
       - uses: actions/upload-artifact@v7
         with:

@@ -45,7 +45,7 @@ partial class Vault {
    return new Border{Background=(Brush)w.Resources["Card"],BorderBrush=(Brush)w.Resources["Edge"],BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(15),Padding=new Thickness(pad),Child=child};
  }
  static void DialogShell(Window dlg,Window owner,FrameworkElement layout,string capture){
-   dlg.Content=BackgroundLayers(owner,layout);
+   dlg.Content=null;dlg.Content=BackgroundLayers(owner,layout);
    dlg.SourceInitialized+=delegate{try{int dark=light?0:1;DwmSetWindowAttribute(new WindowInteropHelper(dlg).Handle,20,ref dark,4);}catch{}};
    if(capture!=null)dlg.Loaded+=async delegate{await Task.Delay(230);Preview(dlg,null,capture);dlg.DialogResult=false;};
  }
