@@ -32,7 +32,13 @@
 </Style>
 <Style x:Key="small" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
 <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#1265B9FA"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Padding" Value="16,10"/><Setter Property="FontSize" Value="12"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
-<Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Active}"/></Trigger></Style.Triggers></Style>
+<Style TargetType="DataGridRow">
+<Setter Property="Background" Value="Transparent"/>
+<Style.Triggers>
+<Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#146AB3FF"/></Trigger>
+<Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource SelectedRow}"/></Trigger>
+</Style.Triggers></Style>
+<Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="Transparent"/></Trigger></Style.Triggers></Style>
 <Style x:Key="cell" TargetType="TextBlock"><Setter Property="Margin" Value="16,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="FontSize" Value="13"/></Style>
 <Style TargetType="ScrollBar"><Style.Triggers><Trigger Property="Orientation" Value="Vertical">
 <Setter Property="Width" Value="9"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
@@ -125,7 +131,7 @@
 <Grid><TextBlock Name="hint" Text="Search files" FontSize="13" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/><TextBox Name="filter" FontSize="13" AutomationProperties.Name="Search results" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Accent}"/></Grid></DockPanel>
 </Border><TextBlock Name="results" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
 <Grid Grid.Row="1">
-<DataGrid Name="grid" Background="Transparent" Foreground="{DynamicResource Ink}" RowBackground="Transparent" BorderThickness="0" RowHeight="52" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Line}" HeadersVisibility="Column" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended" IsSynchronizedWithCurrentItem="False" CanUserReorderColumns="False" CanUserResizeRows="False">
+<DataGrid Name="grid" Background="Transparent" Foreground="{DynamicResource Ink}" BorderThickness="0" RowHeight="52" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Line}" HeadersVisibility="Column" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Extended" IsSynchronizedWithCurrentItem="False" CanUserReorderColumns="False" CanUserResizeRows="False">
 <DataGrid.Columns>
 <DataGridTemplateColumn Header="Name and location" Width="*" SortMemberPath="Location"><DataGridTemplateColumn.CellTemplate><DataTemplate>
 <Grid Margin="12,0,5,0" ToolTip="{Binding Details}"><Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -154,5 +160,5 @@
 <Button Name="move" Tag="&#xE7B8;" Content="Move to recovery" Margin="0,13,0,0" Background="{DynamicResource Blue}" BorderBrush="#728FC6FF" Foreground="White" FontWeight="SemiBold" HorizontalContentAlignment="Center"/>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
 <Button Name="restore" Margin="0,12,0,0" Content="Restore" HorizontalContentAlignment="Center" Padding="5,10" Background="#176C69" Foreground="White"/>
-<Button Name="erase" Grid.Column="1" Margin="5,12,0,0" Content="Erase permanently" Padding="3,10" HorizontalContentAlignment="Center" FontSize="12" Foreground="#EB6E81" Background="#18EF7088"/>
+<Button Name="erase" Grid.Column="1" Margin="5,12,0,0" Content="Erase permanently" Padding="3,10" HorizontalContentAlignment="Center" FontSize="12" Foreground="{DynamicResource Danger}" Background="#18EF7088"/>
 </Grid></StackPanel></Border></Grid></Grid></Grid></Window>

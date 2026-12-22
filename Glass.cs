@@ -34,7 +34,7 @@ partial class Vault {
    r["Halo"]=Haze(.32,.09,.51,.49,light?"#559DCDFF":"#A42F62BA");
    r["Teal"]=Haze(1,.56,.39,.55,light?"#563FD6DC":"#8A007F91");
    r["Violet"]=Haze(.04,.94,.55,.44,light?"#436D96FF":"#6B383D9E");
-   r["Good"]=Tint(light?"#006A66":"#69F1D1");
+   r["Danger"]=Tint(light?"#A41B40":"#FF95A6");r["SelectedRow"]=light?Gradient("#ABACD6FF","#7A8ABAFB"):Gradient("#804778CC","#632E68B4","#48418BE3");r["Good"]=Tint(light?"#006A66":"#69F1D1");
  }
  static Grid BackgroundLayers(Window owner,FrameworkElement child){
    var g=new Grid{Background=(Brush)owner.Resources["Base"]};
@@ -74,7 +74,7 @@ partial class Vault {
      var item=new DockPanel{Margin=new Thickness(10,11,10,11)};
      var size=Caption(w,parts[3],14,true);DockPanel.SetDock(size,Dock.Right);item.Children.Add(size);
      var mark=Caption(w,parts[1]=="Restored"?"\uE777":parts[1]=="Erased"?"\uE74D":"\uE7B8",18,false);
-     mark.FontFamily=new FontFamily("Segoe MDL2 Assets");mark.Foreground=parts[1]=="Erased"?Tint("#EB728A"):(Brush)w.Resources["Good"];mark.Margin=new Thickness(0,0,15,0);
+     mark.FontFamily=new FontFamily("Segoe MDL2 Assets");mark.Foreground=parts[1]=="Erased"?(Brush)w.Resources["Danger"]:(Brush)w.Resources["Good"];mark.Margin=new Thickness(0,0,15,0);
      item.Children.Add(mark);
      var detail=new StackPanel();detail.Children.Add(Caption(w,parts[1]+"   /   "+parts[2],14,true));detail.Children.Add(Caption(w,parts[0],12,false));item.Children.Add(detail);
      rows.Children.Add(new Border{Child=item,BorderThickness=new Thickness(0,0,0,1),BorderBrush=(Brush)w.Resources["Line"]});
