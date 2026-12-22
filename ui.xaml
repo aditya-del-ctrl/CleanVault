@@ -16,14 +16,14 @@
 <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Padding" Value="13,10"/><Setter Property="HorizontalContentAlignment" Value="Left"/>
 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
 <Border Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" x:Name="surface">
-<Grid><Border x:Name="hover" Background="#206AA3FF" Opacity="0" CornerRadius="8"/><StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+<Grid><Border x:Name="glint" VerticalAlignment="Top" Height="1" Margin="9,0" Background="#62C6E0FF" Visibility="Collapsed"/><Border x:Name="hover" Background="#206AA3FF" Opacity="0" CornerRadius="8"/><StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
 <TextBlock FontFamily="Segoe MDL2 Assets" Text="{TemplateBinding Tag}" FontSize="17" VerticalAlignment="Center" Margin="0,0,8,0" x:Name="symbol"/>
 <ContentPresenter VerticalAlignment="Center"/>
 </StackPanel></Grid></Border>
 <ControlTemplate.Triggers>
 <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="symbol" Property="Visibility" Value="Collapsed"/></Trigger>
 <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:.13"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
-<Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="#49B69B"/></Trigger>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="glint" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="#49B69B"/></Trigger>
 <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".7"/></Trigger>
 <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
 <Trigger Property="IsDefault" Value="True"><Setter Property="Background" Value="{DynamicResource Active}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
@@ -31,7 +31,7 @@
 <Setter Property="BorderBrush" Value="Transparent"/>
 </Style>
 <Style x:Key="small" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
-<Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Padding" Value="16,10"/><Setter Property="FontSize" Value="12"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
+<Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#1265B9FA"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Padding" Value="16,10"/><Setter Property="FontSize" Value="12"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="0,0,0,1"/></Style>
 <Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Active}"/></Trigger></Style.Triggers></Style>
 <Style x:Key="cell" TargetType="TextBlock"><Setter Property="Margin" Value="16,0,0,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="FontSize" Value="13"/></Style>
 <Style TargetType="ScrollBar"><Style.Triggers><Trigger Property="Orientation" Value="Vertical">
@@ -48,16 +48,28 @@
 <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True"><Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" MinWidth="60"><ScrollViewer MaxHeight="200"><ItemsPresenter/></ScrollViewer></Border></Popup></Grid>
 </ControlTemplate></Setter.Value></Setter></Style>
 <Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border Name="option" Padding="9,6" Background="{DynamicResource Card}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="option" Property="Background" Value="{DynamicResource Active}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style x:Key="switch" TargetType="CheckBox">
+<Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0,6"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+<DockPanel Background="Transparent"><Border Name="track" DockPanel.Dock="Right" Background="{DynamicResource Line}" Width="39" Height="22" CornerRadius="11" BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+<Ellipse Name="knob" Width="14" Height="14" HorizontalAlignment="Left" Margin="3,0" Fill="White"/></Border>
+<ContentPresenter VerticalAlignment="Center"/></DockPanel>
+<ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="track" Property="Background" Value="{DynamicResource Blue}"/><Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
+<Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style>
 <Style x:Key="glass" TargetType="Border">
-<Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+<Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
 <Setter Property="CornerRadius" Value="17"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="18"/>
 </Style>
 <Style TargetType="ToolTip"><Setter Property="Background" Value="#182339"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="10"/></Style>
 </Window.Resources>
 <Grid Name="panel" ClipToBounds="True">
-<Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#244177C9"/><GradientStop Color="#00152232" Offset=".52"/><GradientStop Color="#120AA8BE" Offset="1"/></LinearGradientBrush></Grid.Background>
+
 <Grid.RowDefinitions><RowDefinition Height="68"/><RowDefinition Height="Auto"/><RowDefinition Height="202"/><RowDefinition/></Grid.RowDefinitions>
-<Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="24,0">
+<Rectangle Grid.RowSpan="4" Fill="{DynamicResource Halo}" IsHitTestVisible="False"/>
+<Rectangle Grid.RowSpan="4" Fill="{DynamicResource Teal}" IsHitTestVisible="False"/>
+<Rectangle Grid.RowSpan="4" Fill="{DynamicResource Violet}" IsHitTestVisible="False"/>
+<Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Edge}" CornerRadius="17" Margin="15,8,15,0" BorderThickness="1" Padding="17,0">
 <DockPanel LastChildFill="True">
 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
 <Grid Width="32" Height="32"><Path Fill="#448CFB" Data="M1,8 L16,0 31,8 31,14 16,6 7,11 7,21 16,26 31,18 31,24 16,32 1,24Z"/><Path Fill="#61E2DA" Data="M11,13 L16,10 26,15 16,21 11,18Z"/></Grid>
@@ -72,13 +84,13 @@
 <Button Name="recover" Content="Recovery" Tag="&#xE777;" Margin="4,0"/>
 </StackPanel></DockPanel></Border>
 <DockPanel Grid.Row="1" Margin="24,17,24,15">
-<Button Name="refresh" DockPanel.Dock="Right" Tag="&#xE72C;" Padding="17,9" Background="#276CE2" Foreground="White" Content="Scan again" FontWeight="SemiBold"/>
+<Button Name="refresh" DockPanel.Dock="Right" Tag="&#xE72C;" Padding="17,9" Background="{DynamicResource Blue}" BorderBrush="#728FC6FF" Foreground="White" Content="Scan again" FontWeight="SemiBold"/>
 <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Name="title" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/>
-<Border Background="#191BBCB1" Padding="9,4" Margin="15,0" CornerRadius="12" VerticalAlignment="Center"><TextBlock Name="state" FontWeight="SemiBold" FontSize="12" Foreground="#21B8A7" Text="Scanning"/></Border></StackPanel></DockPanel>
+<Border Background="#221BBCB1" BorderBrush="#375BE5DE" BorderThickness="1" Padding="9,4" Margin="15,0" CornerRadius="12" VerticalAlignment="Center"><TextBlock Name="state" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource Good}" Text="Scanning"/></Border></StackPanel></DockPanel>
 <Grid Grid.Row="2" Margin="24,0">
 <Grid.ColumnDefinitions><ColumnDefinition Width="71*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="29*" MinWidth="268" MaxWidth="345"/></Grid.ColumnDefinitions>
-<Border CornerRadius="18" BorderThickness="1" BorderBrush="#33466C">
-<Border.Background><LinearGradientBrush StartPoint="0,1" EndPoint=".98,.1"><GradientStop Color="#111928"/><GradientStop Color="#172846" Offset=".47"/><GradientStop Color="#121626" Offset="1"/></LinearGradientBrush></Border.Background>
+<Border CornerRadius="18" BorderThickness="1" BorderBrush="{DynamicResource Edge}">
+<Border.Background><LinearGradientBrush StartPoint="0,1" EndPoint=".98,.1"><GradientStop Color="#F015243B"/><GradientStop Color="#E21D3662" Offset=".47"/><GradientStop Color="#E410182D" Offset="1"/></LinearGradientBrush></Border.Background>
 <Grid>
 <Grid HorizontalAlignment="Right" Width="340" Margin="0,0,7,0" IsHitTestVisible="False">
 <Grid.Background><RadialGradientBrush><GradientStop Color="#752F63ED"/><GradientStop Color="#37244FD1" Offset=".5"/><GradientStop Color="#002E65DA" Offset="1"/></RadialGradientBrush></Grid.Background>
@@ -108,7 +120,7 @@
 <Border Style="{StaticResource glass}" Padding="6,0">
 <Grid><Grid.RowDefinitions><RowDefinition Height="59"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <DockPanel Margin="12,0">
-<Border DockPanel.Dock="Right" Padding="10,7" Width="190" Background="{DynamicResource Side}" CornerRadius="9" BorderBrush="{DynamicResource Line}" BorderThickness="1" VerticalAlignment="Center">
+<Border DockPanel.Dock="Right" Padding="10,7" Width="190" Background="{DynamicResource Side}" CornerRadius="9" BorderBrush="{DynamicResource Edge}" BorderThickness="1" VerticalAlignment="Center">
 <DockPanel><TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,7,0"/>
 <Grid><TextBlock Name="hint" Text="Search files" FontSize="13" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/><TextBox Name="filter" FontSize="13" AutomationProperties.Name="Search results" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Accent}"/></Grid></DockPanel>
 </Border><TextBlock Name="results" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
@@ -139,7 +151,7 @@
 <StackPanel>
 <TextBlock Name="selection" Text="No files selected" FontWeight="SemiBold" FontSize="15"/>
 <TextBlock Name="help" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource Muted}"/>
-<Button Name="move" Tag="&#xE7B8;" Content="Move to recovery" Margin="0,13,0,0" Background="#2569DC" Foreground="White" FontWeight="SemiBold" HorizontalContentAlignment="Center"/>
+<Button Name="move" Tag="&#xE7B8;" Content="Move to recovery" Margin="0,13,0,0" Background="{DynamicResource Blue}" BorderBrush="#728FC6FF" Foreground="White" FontWeight="SemiBold" HorizontalContentAlignment="Center"/>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
 <Button Name="restore" Margin="0,12,0,0" Content="Restore" HorizontalContentAlignment="Center" Padding="5,10" Background="#176C69" Foreground="White"/>
 <Button Name="erase" Grid.Column="1" Margin="5,12,0,0" Content="Erase permanently" Padding="3,10" HorizontalContentAlignment="Center" FontSize="12" Foreground="#EB6E81" Background="#18EF7088"/>

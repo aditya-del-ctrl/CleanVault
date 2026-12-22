@@ -103,7 +103,7 @@ partial class Vault {
  Func<int,Task> scan=async m=>{
 
  string active=new[]{"scan","dev","recover","apps"}[m];
- foreach(var key in new[]{"scan","dev","recover","apps"}){var b=btn(key);b.ClearValue(Button.BackgroundProperty);b.ClearValue(Button.ForegroundProperty);if(key==active){b.SetResourceReference(Button.BackgroundProperty,"Active");b.SetResourceReference(Button.ForegroundProperty,"Accent");}}
+ foreach(var key in new[]{"scan","dev","recover","apps"}){var b=btn(key);b.ClearValue(Button.BorderBrushProperty);b.ClearValue(Button.BackgroundProperty);b.ClearValue(Button.ForegroundProperty);if(key==active){b.SetResourceReference(Button.BorderBrushProperty,"Edge");b.SetResourceReference(Button.BackgroundProperty,"Active");b.SetResourceReference(Button.ForegroundProperty,"Accent");}}
  label("state").Text="Scanning";((StackPanel)w.FindName("groups")).Children.Clear();((StackPanel)w.FindName("empty")).Visibility=Visibility.Collapsed;label("results").Text="Scanning…";label("guard").Text=m==2?"Restore or erase manually":m==0?(daily?"Daily review enabled":"Manual cleanup"):"Read-only scan";label("help").Text=new[]{"Select files to review. Hold Ctrl to select more than one.","Project files and dependencies stay in place.","Erasing a recovery copy cannot be undone.","Folder totals can include active data."}[m];filter.Clear();label("metric").Text=new[]{"Ready for review","Storage inspected","In recovery","App storage"}[m];
  label("summary").Text="Scanning folders…";
  mode=m;total.Tag=null;panel.IsEnabled=false;grid.ItemsSource=null;status.Text="Scanning…";total.Text="···";
@@ -143,7 +143,7 @@ partial class Vault {
  w.Loaded+=async delegate{await scan(0);if(preview){
  await Task.Delay(400);Preview(w,grid,args.Contains("--empty")?"empty.png":"workspace.png");
  if(!args.Contains("--empty")){
- grid.SelectedItems.Add(grid.Items[0]);grid.SelectedItems.Add(grid.Items[1]);await Task.Delay(150);Preview(w,grid,"selected.png");if(!btn("move").IsEnabled||Confirm(w,grid.SelectedItems.Cast<Item>().ToList(),0,true))Environment.Exit(5);grid.UnselectAll();if(btn("move").IsEnabled)Environment.Exit(6);filter.Text="npm";if(grid.Items.Count!=1)Environment.Exit(2);
+ foreach(string tab in new[]{"options","history"})btn(tab).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));grid.SelectedItems.Add(grid.Items[0]);grid.SelectedItems.Add(grid.Items[1]);await Task.Delay(150);Preview(w,grid,"selected.png");if(!btn("move").IsEnabled||Confirm(w,grid.SelectedItems.Cast<Item>().ToList(),0,true))Environment.Exit(5);grid.UnselectAll();if(btn("move").IsEnabled)Environment.Exit(6);filter.Text="npm";if(grid.Items.Count!=1)Environment.Exit(2);
  filter.Text="missing-folder";if(grid.Items.Count!=0)Environment.Exit(3);
  filter.Clear();if(grid.Items.Count!=6)Environment.Exit(4);
  await scan(2);grid.SelectedItems.Add(grid.Items[0]);if(!btn("restore").IsEnabled||!btn("erase").IsEnabled)Environment.Exit(7);await Task.Delay(200);Preview(w,grid,"recovery.png");foreach(int m in new[]{1,3}){await scan(m);grid.SelectedItems.Add(grid.Items[0]);if(btn("move").IsEnabled||btn("erase").IsEnabled||btn("restore").IsEnabled)Environment.Exit(8);await Task.Delay(120);Preview(w,grid,m==1?"projects.png":"apps.png");}await scan(0);light=true;Theme(w);await Task.Delay(300);Preview(w,grid,"light.png");
